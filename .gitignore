@@ -53,3 +53,7 @@ coverage/
 /.tmp/
 .DS_Store
 Thumbs.db
+
+# Local development tool directories
+/.agents/
+/.codex/

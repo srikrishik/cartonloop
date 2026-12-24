@@ -1,0 +1,5 @@
+sku,name,length_mm,width_mm,height_mm,mass_g,rotations,fragile,clearance_mm,stackable,max_top_load_g,handling_notes
+DEMO-NOTEBOOK,A5 notebook,210,148,18,280,LWH|WLH,false,0,true,1200,Keep dry
+DEMO-MUG,Ceramic mug,115,90,105,340,LWH|WLH,true,15,false,,Keep upright and apply clearance on all faces
+DEMO-TEA,Tea tin,100,70,65,120,LWH|LHW|WLH|WHL|HLW|HWL,false,0,true,400,
+DEMO-DISPENSER,Glass pump dispenser,170,135,120,740,LWH,true,10,false,,Keep upright and prevent top load

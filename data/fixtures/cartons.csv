@@ -1,0 +1,7 @@
+sku,name,internal_length_mm,internal_width_mm,internal_height_mm,external_length_mm,external_width_mm,external_height_mm,tare_g,max_payload_g,material,material_mass_g,unit_cost_minor,preparation_cost_minor,stock,kind,condition,inspection,approval,individual_asset,compatibility_notes
+DEMO-SMALL,New small carton,150,120,140,156,126,146,84,1500,Corrugated board,84,1100,0,3,new,Pristine,passed,approved,false,
+DEMO-WIDE,New letterbox carton,230,170,60,236,176,66,110,1600,Corrugated board,110,1300,0,2,new,Pristine,passed,approved,false,
+DEMO-LARGE,New large carton,260,210,130,268,218,138,240,5000,Corrugated board,240,2800,0,1,new,Pristine,passed,approved,false,
+DEMO-REC-01,Recovered medium carton A,195,160,145,203,168,153,152,2200,Corrugated board,,600,250,1,recovered,Light wear,passed,approved,true,Clean and dry only
+DEMO-REC-02,Recovered medium carton B,195,160,145,203,168,153,152,2200,Corrugated board,,300,250,1,recovered,Crushed corner,failed,rejected,true,
+DEMO-REC-03,Recovered medium carton C,195,160,145,203,168,153,152,2200,Corrugated board,,300,250,1,recovered,Awaiting inspection,uninspected,pending,true,

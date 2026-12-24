@@ -27,14 +27,17 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Dependencies.** Phase 0 review and explicit Phase 1 authorization. Covers M01 and M02.
 
-- [ ] Set up the Python, FastAPI, Pydantic, SQLite, and Pytest foundation with reproducible dependency definitions and documented local commands.
-- [ ] Initialize React, Vite, and Tailwind with development and production build commands. Establish the frontend connection to the FastAPI REST API.
-- [ ] Model products, cartons, orders, and order lines using the required field definitions and integer units. Keep fit and shipping dimensions distinct.
-- [ ] Implement manual catalogue and order input through validated APIs and their application entry points. Support multiple products per order.
-- [ ] Define and document the supported CSV schemas. Implement imports with actionable validation by row and field and consistent database state when validation fails.
-- [ ] Test API and persistence behavior, validation and CSV failures, and a repeatable local setup. Add sample inputs only when labeled as deterministic demonstration data.
+- [x] Set up the Python, FastAPI, Pydantic, SQLite, and Pytest foundation with reproducible dependency definitions and documented local commands.
+- [x] Initialize React, Vite, and Tailwind with development and production build commands. Establish the frontend connection to the FastAPI REST API.
+- [x] Model products, cartons, orders, and order lines using the required field definitions and integer units. Keep fit and shipping dimensions distinct.
+- [x] Implement manual catalogue and order input through validated APIs and their application entry points. Support multiple products per order.
+- [x] Define and document the supported CSV schemas. Implement imports with actionable validation by row and field and consistent database state when validation fails.
+- [x] Test API and persistence behavior, validation and CSV failures, and deterministic synthetic seeding. Document the local setup and [catalogue reference](docs/catalogues.md).
+- [x] Verify the final frontend production build and the live FastAPI and Vite workflow in Chromium.
 
 **Completion criteria.** A clean setup can run both applications, create and retrieve validated records through supported entry points, handle invalid manual and CSV submissions, and build the frontend.
+
+**Recorded verification.** The backend suite passed 40 tests on isolated SQLite databases. `pip check`, a clean npm lockfile install, and the Vite production build passed. The live FastAPI and Vite check imported all three CSVs and verified persisted orders, protected deletion, and rollback of an invalid update. Chromium verified product and carton creation and editing, form validation, CSV feedback, multi-product order creation, live counts, and page width at a 390 px viewport. TestClient emitted a Starlette HTTPX deprecation warning. Browser coverage was limited to Chromium.
 
 ## Phase 2 — 3D packing and independent validation
 
