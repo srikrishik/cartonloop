@@ -7,6 +7,9 @@ from . import repository
 from .database import Database
 from .errors import DataError, Issue
 from .imports import MAX_CSV_BYTES, import_csv
+from .packing.candidates import generate_candidates
+from .packing.inputs import load_input
+from .packing.models import GenerationResult, PackRequest
 from .repository import Resource
 from .schemas import Identifier, ImportResult
 
@@ -36,6 +39,12 @@ def overview(database: Db):
                    (SELECT COUNT(*) FROM orders) AS orders
         """).fetchone()
     return dict(row)
+
+
+@router.post("/packing/candidates", response_model=GenerationResult, tags=["packing"])
+def packing_candidates(request: PackRequest, database: Db) -> GenerationResult:
+    """Generate advisory layouts for one existing order from a read-only stock snapshot."""
+    return generate_candidates(load_input(database, request.order_id), request)
 
 
 @router.post(

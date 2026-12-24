@@ -43,13 +43,16 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Dependencies.** Phase 1 data models, validation, and catalogue fixtures. Covers M04.
 
-- [ ] Define the item, carton, placement, and candidate representations and the support and clearance rules used to evaluate them.
-- [ ] Implement deterministic, bounded candidate generation with allowed axis-aligned orientations and multiple carton sizes. Support single- and multi-item orders with single-carton and multi-carton candidates.
-- [ ] Implement the independent validator for order item coverage, rotation, clearances, bounds, overlap, payload, support, fragility, and stacking rules.
-- [ ] Validate candidates before downstream use, record candidate limits, and describe unsuccessful searches as inconclusive.
-- [ ] Verify deterministic results and constraint rejection with valid and invalid cases, including payload overflow, unsupported or fragile placements, disallowed rotations, and clearance and geometry edge cases.
+- [x] Define the item, carton, placement, and candidate representations and the support and clearance rules used to evaluate them.
+- [x] Implement deterministic, bounded candidate generation with allowed axis-aligned orientations and multiple carton sizes. Support single- and multi-item orders with single-carton and multi-carton candidates.
+- [x] Implement the independent validator for order item coverage, rotation, clearances, bounds, overlap, payload, support, fragility, and stacking rules.
+- [x] Validate candidates before downstream use, record candidate limits, and describe unsuccessful searches as inconclusive.
+- [x] Expose the read-only candidate endpoint, document the packing model, and run the CLI and live API against all four synthetic demo orders.
+- [x] Verify deterministic results and constraint rejection with valid and invalid cases, including payload overflow, unsupported or fragile placements, disallowed rotations, and clearance and geometry edge cases.
 
 **Completion criteria.** Repeat runs yield the same independently validated candidates on fixed fixtures, and intentionally invalid arrangements fail validation with useful reasons.
+
+**Recorded verification.** The full backend suite passed 103 tests in 19.54 seconds, including the 40 Phase 1 tests. Dependency checks and the existing frontend production build passed. Live requests returned 11 unique candidates across four synthetic orders and preserved the temporary SQLite database byte for byte. Three ten-item tests covered a one-carton fit, a five-carton fit, and a stock shortage. See [packing verification results](docs/packing.md#verification-results) for counts, timings, and manual-review requirements.
 
 ## Phase 3 — Circular inventory, batch allocation, and benchmarks
 

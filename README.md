@@ -10,7 +10,7 @@ Oversized cartons and inefficient packing can increase packaging waste and shipp
 
 ## The proposed solution
 
-CartonLoop will generate constraint-aware 3D packing candidates, then allocate cartons across a batch of orders. A shared view of available stock will help it weigh the cost and material implications of using a carton for one order when other orders may also need it. Packers will be able to inspect the chosen arrangements and follow the packing sequence.
+CartonLoop generates constraint-aware 3D packing candidates for individual orders. Later phases will allocate cartons across a batch of orders. A shared view of available stock will help it weigh the cost and material implications of using a carton for one order when other orders may also need it. Packers will be able to inspect the chosen arrangements and follow the packing sequence.
 
 ## Implemented in Phase 1
 
@@ -18,10 +18,15 @@ CartonLoop will generate constraint-aware 3D packing candidates, then allocate c
 - A React dashboard with live catalogue and order counts, creation and editing forms, deletion, and CSV feedback.
 - A deterministic synthetic demo and a repeatable seed command.
 
+## Implemented in Phase 2
+
+- A deterministic Python packing heuristic with single- and multi-carton candidates, real placements, handling constraints, and independent validation.
+- A read-only packing endpoint for existing orders, with geometry, carton usage, declared metrics, bounded search statistics, and manual-review warnings.
+- A repeatable packing demonstration using the four synthetic orders. See the [packing algorithm and API reference](docs/packing.md).
+
 ## Planned functionality
 
 - Customer assessment that recommends suitable features based on business and product inputs.
-- Deterministic 3D packing with product rotation, clearance, payload, support, and stacking restrictions, plus independent placement validation.
 - Finite inventory of new and approved recovered cartons, with cost-first, eco-first, and balanced batch planning.
 - Interactive 3D views and sequential instructions based on computed placements, plus advisory what-if planning on inventory snapshots.
 - Reproducible comparisons with conventional sequential selection and independent per-order optimization, with explicit order coverage and material data limitations.
@@ -32,17 +37,17 @@ CartonLoop will generate constraint-aware 3D packing candidates, then allocate c
 | Area | Implementation |
 | --- | --- |
 | API and storage | Python 3.12, FastAPI, Pydantic, and SQLite |
-| Packing, planned | Custom deterministic Python heuristic and independent geometry and constraint validator |
+| Packing | Custom deterministic Python heuristic and independent geometry and constraint validator |
 | Allocation, planned | Google OR-Tools CP-SAT over feasible candidates and finite inventory |
 | Interface | React, Vite, and Tailwind CSS. Three.js with React Three Fiber and charting are planned. |
 | Support, planned | Local Python FAQ and knowledge-base retrieval with a support ticket workflow |
 | Verification | Pytest, frontend production build, and live integration checks. Optimization benchmarks are planned. |
 
-The core workflow is designed to operate without paid third-party APIs. The initial prototype targets about 50 orders per batch and 10 physical items per order, subject to testing. The plan uses millimetres, grams, and minor currency units and distinguishes internal fit dimensions from external shipping dimensions.
+The core workflow is designed to operate without paid third-party APIs. Phase 2 supports up to 10 physical items per order. Approximately 50 orders per batch is a Phase 3 verification target. The plan uses millimetres, grams, and minor currency units and distinguishes internal fit dimensions from external shipping dimensions.
 
 ## Development status
 
-Phase 1 covers application foundation and catalogue management. Packing, inventory allocation and reservations, 3D instructions, benchmarks, and subsequent features are planned. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
+Phase 2 adds validated packing layouts to the application foundation and catalogues. Batch inventory allocation, 3D instructions, benchmarks, and subsequent features are planned. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
 
 The proposed feature freeze is **26 December 2026, 2:00 PM IST**, the internal submission target is **26 December 2026, 10:00 PM IST**, and the official deadline in the project brief is **27 December 2026, 3:30 AM IST**.
 
@@ -71,19 +76,46 @@ Start the frontend in another terminal from the repository root and open [Carton
 npm --prefix frontend run dev
 ```
 
-Vite proxies `/api` to `http://127.0.0.1:8000` in development and preview. Set `CARTONLOOP_API_TARGET` when running those commands to use a different local backend address.
+Vite proxies `/api` to `http://127.0.0.1:8000` in development and preview. If ports 8000 or 5173 are occupied, use the following commands in separate terminals from the repository root. Running Uvicorn without reload also avoids the slow reload shutdown observed on the mounted WSL workspace.
+
+```bash
+source .venv/bin/activate
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
+```
+
+```bash
+CARTONLOOP_API_TARGET=http://127.0.0.1:8001 npm --prefix frontend run dev -- --port 5174
+```
+
+Open [CartonLoop on the alternate port](http://127.0.0.1:5174).
 
 ## Synthetic demo
 
-The default seed database is separate from the normal development database. Stop the normal backend first if using the same port for the demo.
+The default seed database is separate from the normal development database. Start the demo backend on an available port and point the frontend proxy to that port.
 
 ```bash
 source .venv/bin/activate
 python -m backend.app.cli seed-demo
-CARTONLOOP_DB_PATH=data/cartonloop-demo.sqlite3 python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
+CARTONLOOP_DB_PATH=data/cartonloop-demo.sqlite3 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
 ```
 
 Use `python -m backend.app.cli seed-demo --db path/to/demo.sqlite3` to target another database. The seed command skips identical records and rolls back if it encounters a conflicting identifier. The [catalogue reference](docs/catalogues.md) explains the API endpoints, CSV formats, and assumptions and links to the example CSV files.
+
+
+Use the isolated CLI to evaluate packing for all four demo orders without starting the server.
+
+```bash
+source .venv/bin/activate
+python -m backend.app.packing.demo
+```
+
+For the running backend, submit an existing order identifier to the read-only endpoint.
+
+```bash
+curl --fail-with-body -sS http://127.0.0.1:8001/api/packing/candidates \
+  -H 'Content-Type: application/json' \
+  --data '{"order_id":"DEMO-002","max_candidates":12}'
+```
 
 ## Verification
 
@@ -96,7 +128,7 @@ curl --fail-with-body http://127.0.0.1:8000/api/health
 curl --fail-with-body http://127.0.0.1:5173/api/overview
 ```
 
-Run the two curl commands while the processes are running. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
+Run the two curl commands while the processes are running, using ports 8001 and 5174 if you started the alternate commands. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
 
 ## Dependency versions and limits
 
@@ -113,7 +145,7 @@ Run the two curl commands while the processes are running. For a write-path smok
 | Vite React plugin | 5.2.0 | MIT |
 | Tailwind CSS and its Vite plugin | 4.3.5 | MIT |
 
-Resolved transitive dependencies are recorded in [requirements.txt](backend/requirements.txt) and [package-lock.json](frontend/package-lock.json). Phase 1 targets local development. The API uses one SQLite database and one currency, INR. The catalogue lists are unpaginated, and CSV batches are limited to 1 MiB and 1,000 data rows. Compatibility notes are stored as operator input. Carton records and available quantities are manually managed in this phase.
+Resolved transitive dependencies are recorded in [requirements.txt](backend/requirements.txt) and [package-lock.json](frontend/package-lock.json). This prototype targets local development. The API uses one SQLite database and one currency, INR. The catalogue lists are unpaginated, and CSV batches are limited to 1 MiB and 1,000 data rows. Packing flags free-text handling and compatibility notes for manual review. Stock remains advisory and each candidate is scoped to one order. See the [packing limits and metrics](docs/packing.md#search-and-validation).
 
 ## License and acknowledgments
 
