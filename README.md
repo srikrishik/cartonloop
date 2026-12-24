@@ -10,7 +10,7 @@ Oversized cartons and inefficient packing can increase packaging waste and shipp
 
 ## The proposed solution
 
-CartonLoop generates constraint-aware 3D packing candidates and allocates cartons across a batch of orders. A shared stock snapshot lets it weigh the cost and material implications of using a carton for one order when another order may also need it. Packers will be able to inspect the chosen arrangements and follow the packing sequence.
+CartonLoop generates constraint-aware 3D packing candidates and allocates cartons across a batch of orders. A shared stock snapshot lets it weigh the cost and material implications of using a carton for one order when another order may also need it. Packers can inspect the chosen arrangements and follow the saved packing sequence in the browser.
 
 ## Implemented in Phase 1
 
@@ -30,10 +30,15 @@ CartonLoop generates constraint-aware 3D packing candidates and allocates carton
 - Three-strategy benchmarks over a shared candidate pool, with coverage-aware cost, volume, and material comparisons.
 - Saved planning runs and inventory shortage previews using immutable snapshots. See the [planning API and model](docs/optimization.md) and [benchmark results](docs/benchmarks.md).
 
+## Implemented in Phase 4
+
+- An optimization workspace for batch selection, solver and stock details, and order-by-order packing results.
+- A Three.js packing workspace with carton selection, interactive camera controls, a placement guide, and a WebGL fallback table.
+- Benchmark charts and matched-order comparisons, saved planning history, and advisory shortage previews. See the [workspace and verification guide](docs/workspace.md).
+
 ## Planned functionality
 
 - Customer assessment that recommends suitable features based on business and product inputs.
-- Interactive 3D views, sequential packing instructions, and integrated planning and scenario screens.
 - A proposed free starter tier, a calculator for modeled savings, and local knowledge-base support with ticket tracking.
 
 ## Architecture
@@ -43,7 +48,7 @@ CartonLoop generates constraint-aware 3D packing candidates and allocates carton
 | API and storage | Python 3.12, FastAPI, Pydantic, and SQLite |
 | Packing | Custom deterministic Python heuristic and independent geometry and constraint validator |
 | Allocation | Google OR-Tools CP-SAT over feasible candidates and finite inventory |
-| Interface | React, Vite, and Tailwind CSS. Three.js with React Three Fiber and charting are planned. |
+| Interface | React, Vite, Tailwind CSS, Three.js, React Three Fiber, Drei, and Recharts |
 | Support, planned | Local Python FAQ and knowledge-base retrieval with a support ticket workflow |
 | Verification | Pytest, frontend production build, and live integration checks. Reproducible optimization benchmarks. |
 
@@ -51,7 +56,7 @@ The core workflow is designed to operate without paid third-party APIs. Phase 3 
 
 ## Development status
 
-Phases 0–3 cover the application foundation, catalogues, validated packing, advisory batch planning, benchmarks, and scenario previews. The browser packing and analytics workspace is planned for Phase 4. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
+Phases 0–4 cover the application foundation, catalogues, validated packing, advisory batch planning, and browser visualization, benchmarks, and scenario previews. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
 
 The proposed feature freeze is **26 December 2026, 2:00 PM IST**, the internal submission target is **26 December 2026, 10:00 PM IST**, and the official deadline in the project brief is **27 December 2026, 3:30 AM IST**.
 
@@ -67,31 +72,20 @@ npm --prefix frontend ci
 python -m backend.app.cli init-db
 ```
 
-Start the backend from the repository root in one terminal. Startup also initializes the schema. The local database defaults to `data/cartonloop.sqlite3`. Set `CARTONLOOP_DB_PATH` to use another path.
-
-```bash
-source .venv/bin/activate
-python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Start the frontend in another terminal from the repository root and open [CartonLoop locally](http://127.0.0.1:5173).
-
-```bash
-npm --prefix frontend run dev
-```
-
-Vite proxies `/api` to `http://127.0.0.1:8000` in development and preview. If ports 8000 or 5173 are occupied, use the following commands in separate terminals from the repository root. Running Uvicorn without reload also avoids the slow reload shutdown observed on the mounted WSL workspace.
+Start the backend in one terminal from the repository root. Startup initializes the schema. Set `CARTONLOOP_DB_PATH` to use a database other than `data/cartonloop.sqlite3`.
 
 ```bash
 source .venv/bin/activate
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
 ```
 
+In another terminal from the repository root, point Vite at the backend and start the frontend.
+
 ```bash
 CARTONLOOP_API_TARGET=http://127.0.0.1:8001 npm --prefix frontend run dev -- --port 5174
 ```
 
-Open [CartonLoop on the alternate port](http://127.0.0.1:5174).
+Open [CartonLoop locally](http://127.0.0.1:5174). These commands use ports 8001 and 5174 to avoid the unrelated services on ports 8000 and 5173 in this WSL environment. The [workspace guide](docs/workspace.md) walks through optimization, the 3D and table views, benchmarks, stock scenarios, and history.
 
 ## Synthetic demo
 
@@ -142,12 +136,13 @@ curl --fail-with-body -sS http://127.0.0.1:8001/api/planning/optimize \
 source .venv/bin/activate
 python -m pip check
 python -m pytest -q backend/tests
+npm --prefix frontend test
 npm --prefix frontend run build
-curl --fail-with-body http://127.0.0.1:8000/api/health
-curl --fail-with-body http://127.0.0.1:5173/api/overview
+curl --fail-with-body http://127.0.0.1:8001/api/health
+curl --fail-with-body http://127.0.0.1:5174/api/overview
 ```
 
-Run the two curl commands while the processes are running, using ports 8001 and 5174 if you started the alternate commands. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
+Run the curl commands while the processes are running. See the [browser test commands](docs/workspace.md#automated-verification) for the isolated live suite. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
 
 ## Dependency versions and limits
 
@@ -164,6 +159,11 @@ Run the two curl commands while the processes are running, using ports 8001 and 
 | Vite | 7.3.8 | MIT |
 | Vite React plugin | 5.2.0 | MIT |
 | Tailwind CSS and its Vite plugin | 4.3.5 | MIT |
+| Three.js | 0.183.2 | MIT |
+| React Three Fiber | 9.8.2 | MIT |
+| Drei | 10.7.9 | MIT |
+| Recharts | 3.11.3 | MIT |
+| Playwright Core for browser tests | 1.66.1 | Apache-2.0 |
 
 Resolved transitive dependencies are recorded in [requirements.txt](backend/requirements.txt) and [package-lock.json](frontend/package-lock.json). This prototype targets local development. The API uses one SQLite database and one currency, INR. The catalogue lists are unpaginated, and CSV batches are limited to 1 MiB and 1,000 data rows. Packing flags free-text handling and compatibility notes for manual review. Stock remains advisory and each candidate is scoped to one order. See the [packing limits and metrics](docs/packing.md#search-and-validation).
 

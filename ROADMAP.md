@@ -72,15 +72,17 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 ## Phase 4 — Integrated planning and 3D workspace
 
-**Dependencies.** Phase 1 frontend foundation, Phase 2 placement data, and Phase 3 planning and analytics endpoints. Covers M07 and the user workflow for M09.
+**Dependencies.** Phase 1 frontend foundation, Phase 2 placement data, and Phase 3 planning and analytics endpoints. Covers M07 and the browser workflows for M08 and M09.
 
-- [ ] Connect dashboard, products and cartons, multi-product orders, planner, and benchmark views to actual API data. Surface validation, loading, empty, and failure states.
-- [ ] Render actual placements in Three.js through React Three Fiber with carton selection, orbit and zoom, distinct product colors, dimensions, and ordered packing steps.
-- [ ] Explain candidate and allocation decisions, including unassigned orders, differences between modes where relevant, and reported solver limits.
-- [ ] Build scenario inputs and result comparisons. Make advisory status and preview effects clear in the interface.
-- [ ] Verify responsive layout, readable contrast and units, keyboard access to controls, and the end-to-end flow from catalogue input to planning, 3D instructions, benchmarks, and replanning.
+- [x] Connect dashboard, products and cartons, multi-product orders, planner, and benchmark views to actual API data. Surface validation, loading, empty, and failure states.
+- [x] Render actual placements in Three.js through React Three Fiber with carton selection, orbit and zoom, distinct product colors, dimensions, and ordered packing steps. Provide a table for environments without WebGL.
+- [x] Explain candidate and allocation decisions, including unassigned orders, differences between modes where relevant, and reported solver limits.
+- [x] Build scenario inputs and result comparisons. Make advisory status and preview effects clear in the interface. Reopen saved geometry and parent runs through planning history.
+- [x] Verify responsive layout, readable contrast and units, keyboard access to controls, and the end-to-end flow from catalogue input to planning, 3D instructions, benchmarks, and replanning.
 
 **Completion criteria.** Users can complete the planning workflow in the browser. The selected carton, placements, dimensions, and packing sequence match the corresponding backend result.
+
+**Recorded verification.** `pip check`, all 143 backend regressions, 8 frontend unit tests, a clean cached lockfile install, and the Vite production build passed. Four live Chromium scenarios plus a separate catalogue-to-packing keyboard check passed on source-matched WSL-native storage. The checks used temporary SQLite databases and confirmed shortage isolation, saved geometry after catalogue edits, WebGL and table rendering, and the 390 px mobile layout. See the [workspace guide and results](docs/workspace.md#recorded-verification).
 
 ## Phase 5 — Assessment, affordability, and support
 

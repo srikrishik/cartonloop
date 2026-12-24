@@ -7,15 +7,22 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test --test-isolation=none tests/unit.test.js",
+    "test:browser": "node --test --test-isolation=none tests/browser.test.js"
   },
   "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "three": "0.183.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "5.2.0",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.5",
     "vite": "7.3.8"
   }
