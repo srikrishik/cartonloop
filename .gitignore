@@ -1,0 +1,55 @@
+# Python environments, caches, and packaging output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+*.egg-info/
+.eggs/
+.coverage
+.coverage.*
+htmlcov/
+
+# SQLite runtime files and sidecars
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# JavaScript dependencies, caches, and generated builds
+node_modules/
+.vite/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.aws/
+
+# Logs, temporary files, and OS metadata
+*.log
+*.tmp
+*.swp
+*~
+/tmp/
+/.tmp/
+.DS_Store
+Thumbs.db

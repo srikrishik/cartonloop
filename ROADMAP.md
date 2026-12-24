@@ -1,0 +1,118 @@
+# CartonLoop roadmap
+
+Each phase needs explicit authorization. Check off a task after verification and record actual results, limitations, and the tested scale. M01–M12 refer to the mandatory scope in [AGENTS.md](AGENTS.md).
+
+| Milestone | Time in IST |
+| --- | --- |
+| Proposed feature freeze | 26 December 2026, 2:00 PM |
+| Internal submission target | 26 December 2026, 10:00 PM |
+| Official deadline in the project brief | 27 December 2026, 3:30 AM |
+
+## Phase 0 — Briefing, environment, and documentation
+
+**Dependencies.** Local repository and master project brief.
+
+- [x] Verify workspace path, branch, configured Git remote, repository status, and tool versions.
+- [x] Inspect the workspace for existing project files and applicable repository instructions.
+- [x] Document permanent rules, architecture, scope, data requirements, and quality gates in `AGENTS.md`.
+- [x] Describe the project and planned functionality in `README.md` and capture dependencies and acceptance criteria in `ROADMAP.md`.
+- [x] Add the MIT license and ignore rules for local dependencies, runtime data, secrets, and generated files.
+- [x] Verify document consistency, representative ignore patterns, and the five-file project footprint.
+
+**Completion criteria.** All five files are reviewable, the Phase 0 verification passes, and the repository is ready for the user’s review before any commit or push.
+
+**Recorded verification.** Ubuntu 24.04.5 LTS under WSL 2 ran Git 2.43.0, Python 3.12.3, pip 24.0, Node.js 24.24.0, and npm 11.21.3. The local branch was `main` with a configured `origin` and no commits. Checks covered document links, deadlines, mandatory scope, phase gates, the license notice, 22 ignore cases, and the five-file workspace. Remote access was outside this local check.
+
+## Phase 1 — Application foundation and catalogues
+
+**Dependencies.** Phase 0 review and explicit Phase 1 authorization. Covers M01 and M02.
+
+- [ ] Set up the Python, FastAPI, Pydantic, SQLite, and Pytest foundation with reproducible dependency definitions and documented local commands.
+- [ ] Initialize React, Vite, and Tailwind with development and production build commands. Establish the frontend connection to the FastAPI REST API.
+- [ ] Model products, cartons, orders, and order lines using the required field definitions and integer units. Keep fit and shipping dimensions distinct.
+- [ ] Implement manual catalogue and order input through validated APIs and their application entry points. Support multiple products per order.
+- [ ] Define and document the supported CSV schemas. Implement imports with actionable validation by row and field and consistent database state when validation fails.
+- [ ] Test API and persistence behavior, validation and CSV failures, and a repeatable local setup. Add sample inputs only when labeled as deterministic demonstration data.
+
+**Completion criteria.** A clean setup can run both applications, create and retrieve validated records through supported entry points, handle invalid manual and CSV submissions, and build the frontend.
+
+## Phase 2 — 3D packing and independent validation
+
+**Dependencies.** Phase 1 data models, validation, and catalogue fixtures. Covers M04.
+
+- [ ] Define the item, carton, placement, and candidate representations and the support and clearance rules used to evaluate them.
+- [ ] Implement deterministic, bounded candidate generation with allowed axis-aligned orientations and multiple carton sizes. Support single- and multi-item orders with single-carton and multi-carton candidates.
+- [ ] Implement the independent validator for order item coverage, rotation, clearances, bounds, overlap, payload, support, fragility, and stacking rules.
+- [ ] Validate candidates before downstream use, record candidate limits, and describe unsuccessful searches as inconclusive.
+- [ ] Verify deterministic results and constraint rejection with valid and invalid cases, including payload overflow, unsupported or fragile placements, disallowed rotations, and clearance and geometry edge cases.
+
+**Completion criteria.** Repeat runs yield the same independently validated candidates on fixed fixtures, and intentionally invalid arrangements fail validation with useful reasons.
+
+## Phase 3 — Circular inventory, batch allocation, and benchmarks
+
+**Dependencies.** Phase 1 persistence and Phase 2 validated candidates. Covers M05, M06, M08, and the planning logic for M09.
+
+- [ ] Track finite new and recovered stock, approved compatible assets, and preparation costs. Enforce individual recovered asset uniqueness.
+- [ ] Implement fulfillment-first CP-SAT allocation with cost-first, eco-first, and balanced objectives. Define and document the objective terms, units, and any material proxies.
+- [ ] Set bounded solve times. Capture runtime, actual statuses, fulfillment, and objective results. Distinguish proven candidate-pool optimality from a feasible result returned under a limit.
+- [ ] Persist input snapshots and outputs. Keep scenario changes isolated and implement advisory replanning with explanations for changed allocations. Any authorized reservation workflow must confirm explicitly, revalidate stock, and update it transactionally.
+- [ ] Implement conventional sequential carton selection and independent per-order optimization using realistic selection logic, compatible constraints, finite stock, and the same input snapshots as global optimization.
+- [ ] Report fulfilled and unassigned orders, packaging cost, empty volume, known new material mass or labeled proxies, new and recovered counts, runtime, and violations. Compare matched order coverage where applicable and disclose remaining coverage differences.
+- [ ] Verify inventory conservation and asset uniqueness, allocation objectives on small checkable fixtures, status reporting, snapshot repeatability, and scenario isolation. Measure candidate and solver behavior around the provisional 50-order and 10-item targets.
+
+**Completion criteria.** Each planning mode returns inventory-feasible advisory results with truthful solver reporting. All three benchmark strategies run reproducibly on the same snapshot and disclose coverage and validation outcomes. A shortage scenario leaves live stock intact.
+
+## Phase 4 — Integrated planning and 3D workspace
+
+**Dependencies.** Phase 1 frontend foundation, Phase 2 placement data, and Phase 3 planning and analytics endpoints. Covers M07 and the user workflow for M09.
+
+- [ ] Connect dashboard, products and cartons, multi-product orders, planner, and benchmark views to actual API data. Surface validation, loading, empty, and failure states.
+- [ ] Render actual placements in Three.js through React Three Fiber with carton selection, orbit and zoom, distinct product colors, dimensions, and ordered packing steps.
+- [ ] Explain candidate and allocation decisions, including unassigned orders, differences between modes where relevant, and reported solver limits.
+- [ ] Build scenario inputs and result comparisons. Make advisory status and preview effects clear in the interface.
+- [ ] Verify responsive layout, readable contrast and units, keyboard access to controls, and the end-to-end flow from catalogue input to planning, 3D instructions, benchmarks, and replanning.
+
+**Completion criteria.** Users can complete the planning workflow in the browser. The selected carton, placements, dimensions, and packing sequence match the corresponding backend result.
+
+## Phase 5 — Assessment, affordability, and support
+
+**Dependencies.** Phase 1 catalogue and persistence, Phase 3 model outputs, and Phase 4 integrated navigation. Covers M03, M10, and M11.
+
+- [ ] Implement assessment using product characteristics, monthly volume, current packaging, budget, inventory, and sustainability preferences. Support manual and CSV-based product assessment and explain recommendations and optional modules.
+- [ ] Specify the proposed starter allowance and optional modules. Keep essential item protection constraints available across the proposed tiers.
+- [ ] Calculate modeled savings from current packaging costs, optimized packaging costs, subscription costs, and incremental operations. Show input assumptions and render zero or negative savings accurately.
+- [ ] Build local FAQ and knowledge-base retrieval for inputs, recommendations, errors, plan limits, packing results, and environmental measures. Offer escalation when the knowledge base has no answer.
+- [ ] Implement ticket submission and status lookup. Display contact channels only when configured with actual details.
+- [ ] Verify assessment recommendations, allowance presentation, savings calculations, answerable and unanswered questions, ticket validation, and ticket status.
+
+**Completion criteria.** Users can receive a recommendation, explore transparent modeled savings, get local help, and submit and check a support ticket. Verify the complete mandatory user workflow before considering optional work.
+
+## Phase 6 — Optional extensions
+
+**Dependencies.** Mandatory workflow gates through Phase 5, remaining time before the feature freeze, and explicit authorization. Prioritize the following in order, subject to feasibility.
+
+1. [ ] Custom carton sizing and conceptual SVG dieline export.
+2. [ ] Carbon footprint estimates with verified, applicable, licensed factors and documented boundaries.
+3. [ ] Nesting for explicitly compatible products with measured cavities.
+4. [ ] Reusable packaging cycle and return tracking.
+5. [ ] Material sustainability comparison.
+6. [ ] Smart disposal QR codes.
+7. [ ] Material-specific void-fill, plastic, and tape estimates.
+8. [ ] Printable packing instructions and reports.
+9. [ ] Eligible sponsor integrations or deployment.
+10. [ ] Experimental camera-assisted measurement with calibration and manual confirmation.
+
+**Completion criteria.** Each selected extension has defined acceptance criteria and passes regression checks for the mandatory workflow. Proceed to final verification with Phase 7 authorization if Phase 6 is skipped.
+
+## Phase 7 — Verification and submission
+
+**Dependencies.** Verified mandatory features, any selected Phase 6 work, and authorization for final verification and external actions. Covers M12.
+
+- [ ] Run the full automated test suite, frontend production build, and integrated workflow from a clean or reproducible setup. Record actual results and known limitations.
+- [ ] Regenerate benchmark outputs from versioned fixtures. Verify documented results, coverage, constraint counts, and reproducibility against those outputs.
+- [ ] Finalize setup instructions, usage, tested limits, architecture, dependency versions and licenses, AI assistance disclosure, and benchmark methodology.
+- [ ] Prepare and verify the GitHub submission state. Publish or change visibility only with explicit authorization and review the deliverables for secrets and personal information.
+- [ ] Record and review a demonstration video of at most three minutes that shows the verified workflow and actual benchmark outputs.
+- [ ] Confirm submission materials and required links, then complete the authorized submission before the official deadline with the internal target as the buffer.
+
+**Completion criteria.** Verification evidence, reproducible benchmark artifacts, the reviewed GitHub repository, and the compliant demo are available, and the authorized submission is confirmed.
