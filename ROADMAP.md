@@ -58,15 +58,17 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Dependencies.** Phase 1 persistence and Phase 2 validated candidates. Covers M05, M06, M08, and the planning logic for M09.
 
-- [ ] Track finite new and recovered stock, approved compatible assets, and preparation costs. Enforce individual recovered asset uniqueness.
-- [ ] Implement fulfillment-first CP-SAT allocation with cost-first, eco-first, and balanced objectives. Define and document the objective terms, units, and any material proxies.
-- [ ] Set bounded solve times. Capture runtime, actual statuses, fulfillment, and objective results. Distinguish proven candidate-pool optimality from a feasible result returned under a limit.
-- [ ] Persist input snapshots and outputs. Keep scenario changes isolated and implement advisory replanning with explanations for changed allocations. Any authorized reservation workflow must confirm explicitly, revalidate stock, and update it transactionally.
-- [ ] Implement conventional sequential carton selection and independent per-order optimization using realistic selection logic, compatible constraints, finite stock, and the same input snapshots as global optimization.
-- [ ] Report fulfilled and unassigned orders, packaging cost, empty volume, known new material mass or labeled proxies, new and recovered counts, runtime, and violations. Compare matched order coverage where applicable and disclose remaining coverage differences.
-- [ ] Verify inventory conservation and asset uniqueness, allocation objectives on small checkable fixtures, status reporting, snapshot repeatability, and scenario isolation. Measure candidate and solver behavior around the provisional 50-order and 10-item targets.
+- [x] Track finite new and recovered stock, approved compatible assets, and preparation costs. Enforce individual recovered asset uniqueness.
+- [x] Implement fulfillment-first CP-SAT allocation with cost-first, eco-first, and balanced objectives. Define and document the objective terms, units, and any material proxies.
+- [x] Set bounded solve times. Capture runtime, actual statuses, fulfillment, and objective results. Distinguish proven candidate-pool optimality from a feasible result returned under a limit.
+- [x] Persist input snapshots and outputs. Keep scenario changes isolated and implement advisory replanning with explanations for changed allocations.
+- [x] Implement conventional sequential carton selection and independent per-order optimization using realistic selection logic, compatible constraints, finite stock, and the same input snapshots as global optimization.
+- [x] Report assigned and unassigned orders, packaging cost, empty volume, known new material mass or labeled proxies, new and recovered counts, runtime, and violations. Compare matched order coverage and disclose remaining coverage differences.
+- [x] Verify inventory conservation and asset uniqueness, allocation objectives on small checkable fixtures, status reporting, snapshot repeatability, and scenario isolation. Measure candidate and solver behavior around the provisional 50-order and 10-item targets.
 
 **Completion criteria.** Each planning mode returns inventory-feasible advisory results with truthful solver reporting. All three benchmark strategies run reproducibly on the same snapshot and disclose coverage and validation outcomes. A shortage scenario leaves live stock intact.
+
+**Recorded verification.** OR-Tools 9.15.6755 and its dependencies passed `pip check`. The full backend suite passed 143 tests, including all 103 Phase 1 and 2 tests, and the existing Vite production build passed in 6.82 seconds. The four-order benchmark assigned all four orders globally versus three independently and four conventionally. The recovered-carton scenario preserved live inventory. The measured 50-order workload admitted 406 candidates and assigned 49 orders in 1,716.782 ms end to end, with both solver stages `OPTIMAL` in the finite pool. See the [optimization reference](docs/optimization.md) and [benchmark evidence](docs/benchmarks.md).
 
 ## Phase 4 — Integrated planning and 3D workspace
 

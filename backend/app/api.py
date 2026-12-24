@@ -1,6 +1,7 @@
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Request, Response
+from fastapi import APIRouter, Body, Depends, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from . import repository
@@ -10,6 +11,9 @@ from .imports import MAX_CSV_BYTES, import_csv
 from .packing.candidates import generate_candidates
 from .packing.inputs import load_input
 from .packing.models import GenerationResult, PackRequest
+from .planning.history import get_run, list_runs
+from .planning.models import BatchRequest, Run, RunSummary, ScenarioRequest
+from .planning.service import create_batch, create_scenario
 from .repository import Resource
 from .schemas import Identifier, ImportResult
 
@@ -45,6 +49,34 @@ def overview(database: Db):
 def packing_candidates(request: PackRequest, database: Db) -> GenerationResult:
     """Generate advisory layouts for one existing order from a read-only stock snapshot."""
     return generate_candidates(load_input(database, request.order_id), request)
+
+
+@router.post("/planning/optimize", response_model=Run, status_code=201, tags=["planning"])
+def optimize_batch(request: BatchRequest, database: Db) -> Run:
+    return create_batch(database, request, "optimization")
+
+
+@router.post("/planning/benchmark", response_model=Run, status_code=201, tags=["planning"])
+def benchmark_batch(request: BatchRequest, database: Db) -> Run:
+    return create_batch(database, request, "benchmark")
+
+
+@router.post("/planning/scenario", response_model=Run, status_code=201, tags=["planning"])
+def preview_scenario(request: ScenarioRequest, database: Db) -> Run:
+    return create_scenario(database, request)
+
+
+@router.get("/planning/runs", response_model=tuple[RunSummary, ...], tags=["planning"])
+def recent_runs(
+    database: Db, limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> tuple[RunSummary, ...]:
+    return list_runs(database, limit, offset)
+
+
+@router.get("/planning/runs/{run_id}", response_model=Run, tags=["planning"])
+def saved_run(run_id: UUID, database: Db) -> Run:
+    return get_run(database, run_id)
 
 
 @router.post(

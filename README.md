@@ -10,7 +10,7 @@ Oversized cartons and inefficient packing can increase packaging waste and shipp
 
 ## The proposed solution
 
-CartonLoop generates constraint-aware 3D packing candidates for individual orders. Later phases will allocate cartons across a batch of orders. A shared view of available stock will help it weigh the cost and material implications of using a carton for one order when other orders may also need it. Packers will be able to inspect the chosen arrangements and follow the packing sequence.
+CartonLoop generates constraint-aware 3D packing candidates and allocates cartons across a batch of orders. A shared stock snapshot lets it weigh the cost and material implications of using a carton for one order when another order may also need it. Packers will be able to inspect the chosen arrangements and follow the packing sequence.
 
 ## Implemented in Phase 1
 
@@ -24,12 +24,16 @@ CartonLoop generates constraint-aware 3D packing candidates for individual order
 - A read-only packing endpoint for existing orders, with geometry, carton usage, declared metrics, bounded search statistics, and manual-review warnings.
 - A repeatable packing demonstration using the four synthetic orders. See the [packing algorithm and API reference](docs/packing.md).
 
+## Implemented in Phase 3
+
+- Advisory CP-SAT batch allocation using finite new and recovered stock, with cost-first, eco-first, and balanced modes.
+- Three-strategy benchmarks over a shared candidate pool, with coverage-aware cost, volume, and material comparisons.
+- Saved planning runs and inventory shortage previews using immutable snapshots. See the [planning API and model](docs/optimization.md) and [benchmark results](docs/benchmarks.md).
+
 ## Planned functionality
 
 - Customer assessment that recommends suitable features based on business and product inputs.
-- Finite inventory of new and approved recovered cartons, with cost-first, eco-first, and balanced batch planning.
-- Interactive 3D views and sequential instructions based on computed placements, plus advisory what-if planning on inventory snapshots.
-- Reproducible comparisons with conventional sequential selection and independent per-order optimization, with explicit order coverage and material data limitations.
+- Interactive 3D views, sequential packing instructions, and integrated planning and scenario screens.
 - A proposed free starter tier, a calculator for modeled savings, and local knowledge-base support with ticket tracking.
 
 ## Architecture
@@ -38,16 +42,16 @@ CartonLoop generates constraint-aware 3D packing candidates for individual order
 | --- | --- |
 | API and storage | Python 3.12, FastAPI, Pydantic, and SQLite |
 | Packing | Custom deterministic Python heuristic and independent geometry and constraint validator |
-| Allocation, planned | Google OR-Tools CP-SAT over feasible candidates and finite inventory |
+| Allocation | Google OR-Tools CP-SAT over feasible candidates and finite inventory |
 | Interface | React, Vite, and Tailwind CSS. Three.js with React Three Fiber and charting are planned. |
 | Support, planned | Local Python FAQ and knowledge-base retrieval with a support ticket workflow |
-| Verification | Pytest, frontend production build, and live integration checks. Optimization benchmarks are planned. |
+| Verification | Pytest, frontend production build, and live integration checks. Reproducible optimization benchmarks. |
 
-The core workflow is designed to operate without paid third-party APIs. Phase 2 supports up to 10 physical items per order. Approximately 50 orders per batch is a Phase 3 verification target. The plan uses millimetres, grams, and minor currency units and distinguishes internal fit dimensions from external shipping dimensions.
+The core workflow is designed to operate without paid third-party APIs. Phase 3 accepts up to 50 orders per batch and 10 physical items per order. See the [measured workload](docs/benchmarks.md) for observed solver behavior. The plan uses millimetres, grams, and minor currency units and distinguishes internal fit dimensions from external shipping dimensions.
 
 ## Development status
 
-Phase 2 adds validated packing layouts to the application foundation and catalogues. Batch inventory allocation, 3D instructions, benchmarks, and subsequent features are planned. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
+Phases 0–3 cover the application foundation, catalogues, validated packing, advisory batch planning, benchmarks, and scenario previews. The browser packing and analytics workspace is planned for Phase 4. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
 
 The proposed feature freeze is **26 December 2026, 2:00 PM IST**, the internal submission target is **26 December 2026, 10:00 PM IST**, and the official deadline in the project brief is **27 December 2026, 3:30 AM IST**.
 
@@ -117,6 +121,21 @@ curl --fail-with-body -sS http://127.0.0.1:8001/api/packing/candidates \
   --data '{"order_id":"DEMO-002","max_candidates":12}'
 ```
 
+Evaluate the demo batch, stock contention, a shortage, and the measured scale cases in temporary storage.
+
+```bash
+source .venv/bin/activate
+python -m backend.app.planning.demo --mode cost-first --stage-time-limit-ms 2000 --sizes 4 10 25 50
+```
+
+With the seeded backend running on port 8001, create a saved optimization run.
+
+```bash
+curl --fail-with-body -sS http://127.0.0.1:8001/api/planning/optimize \
+  -H 'Content-Type: application/json' \
+  --data '{"order_ids":["DEMO-001","DEMO-002","DEMO-003","DEMO-004"],"mode":"cost-first"}'
+```
+
 ## Verification
 
 ```bash
@@ -140,6 +159,7 @@ Run the two curl commands while the processes are running, using ports 8001 and 
 | Uvicorn | 0.58.0 | BSD-3-Clause |
 | Pytest | 9.2.0 | MIT |
 | HTTPX for API tests | 0.29.0 | BSD-3-Clause |
+| Google OR-Tools | 9.15.6755 | Apache-2.0 |
 | React and React DOM | 19.3.1 | MIT |
 | Vite | 7.3.8 | MIT |
 | Vite React plugin | 5.2.0 | MIT |

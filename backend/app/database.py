@@ -60,6 +60,21 @@ CREATE TABLE IF NOT EXISTS order_lines (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS order_lines_product ON order_lines(product_sku);
+
+CREATE TABLE IF NOT EXISTS planning_runs (
+    run_id TEXT PRIMARY KEY NOT NULL,
+    created_at TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('optimization', 'benchmark', 'scenario')),
+    mode TEXT NOT NULL CHECK (mode IN ('cost-first', 'eco-first', 'balanced')),
+    parent_run_id TEXT REFERENCES planning_runs(run_id) ON DELETE RESTRICT,
+    requested_orders INTEGER NOT NULL CHECK (requested_orders > 0),
+    global_assigned_orders INTEGER NOT NULL CHECK (global_assigned_orders BETWEEN 0 AND requested_orders),
+    solution_available INTEGER NOT NULL CHECK (solution_available IN (0, 1)),
+    document TEXT NOT NULL CHECK (json_valid(document)),
+    CHECK ((kind = 'scenario') = (parent_run_id IS NOT NULL))
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS planning_runs_created ON planning_runs(created_at DESC, run_id DESC);
 """
 
 
