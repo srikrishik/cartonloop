@@ -112,15 +112,17 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Recorded verification.** The showcase assigned all four orders and seven items in all strategies. Global used ₹51.00 in modeled packaging and 426 g of new board. `pip check`, 202 backend tests, 11 frontend unit tests, all nine Chromium cases, and the production build passed. Both Phase 6 browser cases passed again after the mobile carbon layout adjustment.
 
-## Phase 7 — Verification and submission
+## Phase 7 — Final verification and submission preparation
 
-**Dependencies.** Verified mandatory features, any selected Phase 6 work, and authorization for final verification and external actions. Covers M12.
+**Dependencies.** Verified Phases 0–6 and authorization for final local verification and submission preparation. The feature freeze is active. Covers M12.
 
-- [ ] Run the full automated test suite, frontend production build, and integrated workflow from a clean or reproducible setup. Record actual results and known limitations.
-- [ ] Regenerate benchmark outputs from versioned fixtures. Verify documented results, coverage, constraint counts, and reproducibility against those outputs.
-- [ ] Finalize setup instructions, usage, tested limits, architecture, dependency versions and licenses, AI assistance disclosure, and benchmark methodology.
-- [ ] Prepare and verify the GitHub submission state. Publish or change visibility only with explicit authorization and review the deliverables for secrets and personal information.
-- [ ] Record and review a demonstration video of at most three minutes that shows the verified workflow and actual benchmark outputs.
-- [ ] Confirm submission materials and required links, then complete the authorized submission before the official deadline with the internal target as the buffer.
+- [x] Run the full automated test suite, frontend production build, and integrated workflow from a fresh install.
+- [x] Regenerate the original demo and showcase benchmarks from versioned fixtures and verify matched comparisons, coverage, and constraint counts.
+- [x] Review local history, fixture privacy, application input and database controls, dependency advisories, and repository artifacts.
+- [x] Finalize local setup, architecture, limits, attribution, and benchmark documentation.
+- [x] Prepare the project description draft and a 2:48 demonstration sequence.
+- [ ] Owner verifies the judge-accessible repository link and repository visibility.
+- [ ] Owner records and reviews a demo of at most three minutes and verifies video embedding.
+- [ ] Owner reviews the required links and submits through Devpost before the official deadline.
 
-**Completion criteria.** Verification evidence, reproducible benchmark artifacts, the reviewed GitHub repository, and the compliant demo are available, and the authorized submission is confirmed.
+**Recorded verification.** From `5cc1288`, a fresh Python install and offline npm lockfile install passed. `pip check`, 202 backend tests, 11 frontend unit tests, nine Chromium cases, and the production build passed. Both benchmarks reproduced their documented outcomes. The [verification report](docs/final-verification.md) records the local evidence, audit scope, and warnings. The [submission draft](docs/submission.md) separates the prepared materials from the owner checklist.
