@@ -1,5 +1,5 @@
-export async function api(path, { method = 'GET', json, file, signal } = {}) {
-  const headers = {};
+export async function api(path, { method = 'GET', json, file, signal, extraHeaders } = {}) {
+  const headers = { ...extraHeaders };
   let body;
   if (json !== undefined) {
     headers['Content-Type'] = 'application/json';

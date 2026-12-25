@@ -19,7 +19,8 @@ def error_response(status: int, issues) -> JSONResponse:
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    database = Database((settings or Settings.from_environment()).db_path)
+    settings = settings or Settings.from_environment()
+    database = Database(settings.db_path)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -28,6 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(title="CartonLoop API", version="0.1.0", lifespan=lifespan)
     application.state.database = database
+    application.state.settings = settings
     application.include_router(router)
 
     @application.exception_handler(DataError)

@@ -88,14 +88,16 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Dependencies.** Phase 1 catalogue and persistence, Phase 3 model outputs, and Phase 4 integrated navigation. Covers M03, M10, and M11.
 
-- [ ] Implement assessment using product characteristics, monthly volume, current packaging, budget, inventory, and sustainability preferences. Support manual and CSV-based product assessment and explain recommendations and optional modules.
-- [ ] Specify the proposed starter allowance and optional modules. Keep essential item protection constraints available across the proposed tiers.
-- [ ] Calculate modeled savings from current packaging costs, optimized packaging costs, subscription costs, and incremental operations. Show input assumptions and render zero or negative savings accurately.
-- [ ] Build local FAQ and knowledge-base retrieval for inputs, recommendations, errors, plan limits, packing results, and environmental measures. Offer escalation when the knowledge base has no answer.
-- [ ] Implement ticket submission and status lookup. Display contact channels only when configured with actual details.
-- [ ] Verify assessment recommendations, allowance presentation, savings calculations, answerable and unanswered questions, ticket validation, and ticket status.
+- [x] Implement assessment using product characteristics, monthly volume, current packaging, budget, inventory, and sustainability preferences. Support manual and CSV-based product assessment and explain recommendations and optional modules.
+- [x] Enforce the local Starter allowance of 50 optimized orders per UTC month and quote optional modules in INR. Keep essential item protection checks in Starter.
+- [x] Calculate modeled savings from current packaging costs, optimized packaging costs, subscription costs, and incremental operations. Show input assumptions and render zero or negative savings accurately.
+- [x] Build local FAQ and knowledge-base retrieval for inputs, recommendations, errors, plan limits, packing results, and environmental measures. Offer escalation when the knowledge base has no answer.
+- [x] Implement ticket submission and status lookup. Display contact channels only when configured with actual details.
+- [x] Verify assessment recommendations, allowance presentation, savings calculations, answerable and unanswered questions, ticket validation, and ticket status.
 
 **Completion criteria.** Users can receive a recommendation, explore transparent modeled savings, get local help, and submit and check a support ticket. Verify the complete mandatory user workflow before considering optional work.
+
+**Recorded verification.** `pip check` passed, 183 backend tests and 11 frontend unit tests passed, and Vite built the production bundle. All seven Chromium cases passed across the source-matched native run and a targeted desktop rerun. See the [customer workspace guide](docs/customer.md) for verification details, usage and pricing rules, and reproducible manual steps.
 
 ## Phase 6 — Optional extensions
 

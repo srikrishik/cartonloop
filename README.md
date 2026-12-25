@@ -36,10 +36,11 @@ CartonLoop generates constraint-aware 3D packing candidates and allocates carton
 - A Three.js packing workspace with carton selection, interactive camera controls, a placement guide, and a WebGL fallback table.
 - Benchmark charts and matched-order comparisons, saved planning history, and advisory shortage previews. See the [workspace and verification guide](docs/workspace.md).
 
-## Planned functionality
+## Implemented in Phase 5
 
-- Customer assessment that recommends suitable features based on business and product inputs.
-- A proposed free starter tier, a calculator for modeled savings, and local knowledge-base support with ticket tracking.
+- Customer assessment using catalogue products or manual measurements, with explained recommendations and handling confirmations.
+- An enforced local starter allowance of 50 optimized orders per UTC month, illustrative INR module quotes, and a savings calculator with manual or matched benchmark costs.
+- A local automated support assistant, persistent ticket references and status, and configurable support contacts. See the [customer workspace and verification guide](docs/customer.md).
 
 ## Architecture
 
@@ -49,14 +50,14 @@ CartonLoop generates constraint-aware 3D packing candidates and allocates carton
 | Packing | Custom deterministic Python heuristic and independent geometry and constraint validator |
 | Allocation | Google OR-Tools CP-SAT over feasible candidates and finite inventory |
 | Interface | React, Vite, Tailwind CSS, Three.js, React Three Fiber, Drei, and Recharts |
-| Support, planned | Local Python FAQ and knowledge-base retrieval with a support ticket workflow |
+| Support | Local Python knowledge base and SQLite ticket workflow |
 | Verification | Pytest, frontend production build, and live integration checks. Reproducible optimization benchmarks. |
 
 The core workflow is designed to operate without paid third-party APIs. Phase 3 accepts up to 50 orders per batch and 10 physical items per order. See the [measured workload](docs/benchmarks.md) for observed solver behavior. The plan uses millimetres, grams, and minor currency units and distinguishes internal fit dimensions from external shipping dimensions.
 
 ## Development status
 
-Phases 0–4 cover the application foundation, catalogues, validated packing, advisory batch planning, and browser visualization, benchmarks, and scenario previews. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
+Phases 0–5 cover the application foundation, catalogues, validated packing, advisory batch planning, browser visualization, benchmarks, scenarios, customer assessment, affordability, and support. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
 
 The proposed feature freeze is **26 December 2026, 2:00 PM IST**, the internal submission target is **26 December 2026, 10:00 PM IST**, and the official deadline in the project brief is **27 December 2026, 3:30 AM IST**.
 
@@ -142,7 +143,7 @@ curl --fail-with-body http://127.0.0.1:8001/api/health
 curl --fail-with-body http://127.0.0.1:5174/api/overview
 ```
 
-Run the curl commands while the processes are running. See the [browser test commands](docs/workspace.md#automated-verification) for the isolated live suite. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
+Run the curl commands while the processes are running. See the [browser test commands](docs/workspace.md#automated-verification) for the isolated live suite and the [customer verification walkthrough](docs/customer.md#manual-verification) for Phase 5. For a write-path smoke test, point the backend at a fresh SQLite path and follow the [example CSV import sequence](docs/catalogues.md#csv-schemas). Tests use isolated temporary SQLite databases.
 
 ## Dependency versions and limits
 

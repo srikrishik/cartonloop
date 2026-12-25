@@ -75,6 +75,25 @@ CREATE TABLE IF NOT EXISTS planning_runs (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS planning_runs_created ON planning_runs(created_at DESC, run_id DESC);
+
+CREATE TABLE IF NOT EXISTS planning_usage (
+    run_id TEXT PRIMARY KEY NOT NULL REFERENCES planning_runs(run_id) ON DELETE RESTRICT,
+    month_utc TEXT NOT NULL,
+    assigned_orders INTEGER NOT NULL CHECK (assigned_orders BETWEEN 0 AND 50),
+    idempotency_key TEXT UNIQUE,
+    request_signature TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS planning_usage_month ON planning_usage(month_utc);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+    reference TEXT PRIMARY KEY NOT NULL,
+    category TEXT NOT NULL,
+    description TEXT NOT NULL,
+    contact TEXT,
+    created_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'saved' CHECK (status = 'saved')
+) STRICT;
 """
 
 

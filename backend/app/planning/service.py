@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from time import perf_counter_ns
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from ..database import Database
 from ..errors import DataError, Issue
@@ -16,6 +16,7 @@ from .models import (
 from .objectives import objective_for
 from .pool import build_pool, elapsed_ms
 from .snapshot import apply_overrides, load_snapshot, packing_inputs
+from .usage import BatchCharge
 from .validation import validate_plan
 
 
@@ -108,12 +109,15 @@ def plan_snapshot(
     )
 
 
-def create_batch(database: Database, request: BatchRequest, kind: RunKind) -> Run:
+def create_batch(database: Database, request: BatchRequest, kind: RunKind, idempotency_key: UUID | None = None) -> Run:
     started = perf_counter_ns()
+    charge = BatchCharge.for_request(request, kind, idempotency_key)
+    existing = charge.admit(database)
+    if existing is not None:
+        return existing
     snapshot = load_snapshot(database, request.order_ids)
     run = plan_snapshot(snapshot, request.mode, request.packing, request.stage_time_limit_ms, kind, started=started)
-    save_run(database, run)
-    return run
+    return charge.save(database, run)
 
 
 def create_scenario(database: Database, request: ScenarioRequest) -> Run:

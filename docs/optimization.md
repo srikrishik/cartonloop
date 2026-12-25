@@ -44,6 +44,8 @@ The API accepts 1–50 distinct order IDs, up to 10 physical items per order and
 | GET | `/api/planning/runs` | List newest saved runs first, with `limit` and `offset` |
 | GET | `/api/planning/runs/{run_id}` | Retrieve the full saved run by UUID |
 
+Optimization and benchmark requests use the local Starter allowance. Check remaining orders at `GET /api/usage`. Both routes accept a UUID in the optional `Idempotency-Key` header to safely retry a saved request. Scenario previews use no allowance. See [starter usage](customer.md#starter-usage) for accounting and error responses.
+
 With the [seeded backend](../README.md#synthetic-demo) running on port 8001, use the same body for optimization or benchmarking.
 
 ```bash
@@ -62,6 +64,6 @@ curl --fail-with-body -sS http://127.0.0.1:8001/api/planning/scenario \
 
 Each override must use a SKU in the parent snapshot and a stock value from zero to the saved quantity. A scenario regenerates the candidate pool against the copied inventory and inherits the parent packing configuration and solver limits. It can optionally change mode. The comparison records changes in eligible assignments, carton usage, absolute totals, and comparable matched-order deltas. Subsequent live catalogue edits leave the saved parent and scenario unchanged. A saved scenario can itself be used as the parent of another reduction.
 
-Successful POSTs create history records and return 201. Input validation returns 422, unknown orders or runs return 404, and internal validation rejection returns 500 without publishing a plan. A solver without a feasible incumbent still returns its diagnostics and proof status in the saved run. The SQLite migration only adds the history table and index. Saved runs contain versioned documents with the input snapshot, solver and packing settings, candidate geometries, selected IDs, unassigned explanations, manual-review warnings, and comparison data. Resolve a selected `candidate_id` through the corresponding saved order's `pool.orders[].candidates`; the layout stored there is the exact selected placement data.
+Successful POSTs return 201 with a saved run. Input validation returns 422, unknown orders or runs return 404, and internal validation rejection returns 500 without publishing a plan. A solver without a feasible incumbent still returns its diagnostics and proof status in the saved run. Saved runs contain versioned documents with the input snapshot, solver and packing settings, candidate geometries, selected IDs, unassigned explanations, manual-review warnings, and comparison data. Resolve a selected `candidate_id` through the corresponding saved order's `pool.orders[].candidates` to retrieve the exact selected placement data.
 
 The existing single-order endpoint remains available. See the [benchmark methodology and results](benchmarks.md) for baseline order, coverage comparisons, and measured scale.

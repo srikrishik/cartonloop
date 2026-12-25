@@ -52,11 +52,13 @@ npm --prefix frontend exec -- playwright-core install chromium
 npm --prefix frontend run test:browser
 ```
 
-The browser suite seeds a temporary SQLite database and starts FastAPI and Vite on ephemeral loopback ports. Set `CARTONLOOP_CHROMIUM_PATH` to use a local Chromium binary, `CARTONLOOP_TEST_PYTHON` to select the virtual environment Python, or `CARTONLOOP_TEST_SCREENSHOTS` to write optional screenshots to a chosen directory. The suite uses the real service for optimization, scenario, history, and catalogue checks. Controlled responses exercise loading, error, and empty states.
+The browser suite seeds a temporary SQLite database and starts FastAPI and Vite on ephemeral loopback ports. Set `CARTONLOOP_CHROMIUM_PATH` to use a local Chromium binary, `CARTONLOOP_TEST_PYTHON` to select the virtual environment Python, or `CARTONLOOP_TEST_SCREENSHOTS` to write optional screenshots to a chosen directory. The suite uses the real service for optimization, scenario, history, catalogue, starter usage, assessment, pricing, and support checks. Controlled responses exercise loading, error, and empty states.
 
-On WSL, a project under `/mnt/c` can take longer to load Vite dependencies. If browser navigation times out there, copy `backend`, `data/fixtures`, and the frontend source, configuration, lockfile and tests to a WSL-native directory. Install from the same lockfile in that directory and set `CARTONLOOP_TEST_PYTHON` to the absolute path of the existing virtual environment Python. The test runner uses the copy's source and creates its own database.
+On WSL, a project under `/mnt/c` can take longer to load Python or Vite dependencies. If service startup or browser navigation times out there, copy `backend`, `data/fixtures`, and the frontend source, configuration, lockfile and tests to a WSL-native directory. Use dependencies from the same requirements and lockfile. If Python imports are slow, create the virtual environment on native storage too and point `CARTONLOOP_TEST_PYTHON` to its absolute Python path. The test runner uses the copy's source and creates its own database.
 
 ## Recorded verification
+
+The table records Phase 4 results. See the [Phase 5 verification record](customer.md#recorded-phase-5-verification) for the integrated customer workflows.
 
 | Check | Result |
 | --- | --- |

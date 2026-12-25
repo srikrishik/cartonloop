@@ -38,17 +38,19 @@ function launch(program, args, cwd, env = {}) {
 }
 
 async function ready(url, service) {
+  let lastResult;
   for (let attempt = 0; attempt < 300; attempt += 1) {
     if (service.child.exitCode != null) throw new Error(service.output);
     try {
       const reply = await fetch(url, { signal: AbortSignal.timeout(5000) });
       if (reply.ok) return;
-    } catch {
-      // The local services can take a moment to import dependencies.
+      lastResult = `HTTP ${reply.status}`;
+    } catch (error) {
+      lastResult = error.cause?.code || error.message;
     }
     await stop(200);
   }
-  throw new Error(`Service did not start: ${url}\n${service.output}`);
+  throw new Error(`Service did not start: ${url} (${lastResult})\n${service.output}`);
 }
 
 before(async () => {
@@ -63,7 +65,7 @@ before(async () => {
   apiBase = `http://127.0.0.1:${apiPort}`;
   webBase = `http://127.0.0.1:${webPort}`;
   const server = launch(python, ['-m', 'uvicorn', 'backend.app.main:app', '--host', '127.0.0.1',
-    '--port', String(apiPort)], root, { CARTONLOOP_DB_PATH: database });
+    '--port', String(apiPort)], root, { CARTONLOOP_DB_PATH: database, CARTONLOOP_SUPPORT_EMAIL: '', CARTONLOOP_SUPPORT_PHONE: '' });
   await ready(`${apiBase}/api/health`, server);
   const vite = launch(process.execPath, [join(frontend, 'node_modules/vite/bin/vite.js'), '--port', String(webPort)], frontend,
     { CARTONLOOP_API_TARGET: apiBase });
@@ -124,6 +126,9 @@ test('live benchmark and real WebGL rendering, orbit, multi-carton and packing s
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
+    const allowance = page.getByRole('region', { name: 'Starter allowance' });
+    const initial = await apiRequest('/usage');
+    await allowance.getByText(`${initial.remaining} of ${initial.limit}`, { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Select all eligible' }).click();
     await page.getByRole('radio', { name: /Cost-first/ }).check();
     let requests = 0;
@@ -141,6 +146,7 @@ test('live benchmark and real WebGL rendering, orbit, multi-carton and packing s
     await page.getByRole('heading', { name: 'Strategy comparison' }).waitFor();
     await page.locator('.recharts-surface').first().waitFor();
     assert.equal(requests, 1);
+    assert.equal((await apiRequest('/usage')).used, initial.used + 4);
     await page.getByText('Equal cost (₹0.00)', { exact: true }).waitFor();
     await page.getByText('₹13.50 higher', { exact: true }).waitFor();
     await page.getByLabel('Chart metric').selectOption('cost');
@@ -327,6 +333,89 @@ test('catalogue screens and keyboard controls support an end-to-end order', { ti
     await page.getByText(/^Step 0 of /).waitFor();
     await page.getByRole('button', { name: 'Next', exact: true }).press('Enter');
     await page.getByText(/^Step 1 of /).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test('catalogue assessment recommends affordable modules and estimates comparable INR savings', { timeout: 120_000 }, async () => {
+  const page = await pageFor('#assessment');
+  try {
+    await page.getByRole('heading', { name: 'Customer assessment' }).waitFor();
+    await page.getByRole('checkbox', { name: 'DEMO-MUG', exact: true }).check();
+    await page.getByLabel('Monthly orders', { exact: true }).fill('100');
+    await page.getByLabel('Typical items per order', { exact: true }).fill('3');
+    await page.getByLabel('Monthly software budget (INR)', { exact: true }).fill('149.00');
+    await page.getByRole('checkbox', { name: 'Reduce new material use' }).check();
+    await page.getByRole('button', { name: 'Get recommendations' }).click();
+    await page.getByRole('heading', { name: 'Recommended configuration' }).waitFor();
+    await page.getByText(/Suggested mode: Eco-first/).waitFor();
+    await page.getByText(/Suggested service estimate: ₹149\.00/).waitFor();
+    await page.getByText('Handling and protection checks', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Review suggested pricing' }).click();
+    await page.getByRole('heading', { name: 'Pricing & Savings' }).waitFor();
+    assert.ok(await page.getByRole('checkbox', { name: 'Additional order allowance', exact: true }).isChecked());
+    await page.getByRole('checkbox', { name: 'Batch workflow and benchmarks', exact: true }).check();
+    await page.getByText('₹248.00', { exact: false }).first().waitFor();
+
+    await page.getByLabel('Current packaging cost per order (INR)', { exact: true }).fill('40');
+    await page.getByLabel('Optimized packaging cost per order (INR)', { exact: true }).fill('28');
+    await page.getByLabel('Comparable monthly shipments', { exact: true }).fill('100');
+    await page.getByLabel('Additional monthly operating expenses (INR)', { exact: true }).fill('25');
+    await page.getByRole('button', { name: 'Calculate savings' }).click();
+    const savings = page.getByRole('region', { name: 'Estimated savings' });
+    await savings.getByText('₹927.00', { exact: true }).waitFor();
+    await savings.getByText('₹11,124.00', { exact: true }).waitFor();
+    await screenshot(page, 'affordability-desktop');
+
+    await savedBenchmark();
+    await page.getByRole('checkbox', { name: 'Additional order allowance', exact: true }).uncheck();
+    await page.getByRole('checkbox', { name: 'Batch workflow and benchmarks', exact: true }).uncheck();
+    await page.getByRole('radio', { name: 'Use a saved benchmark' }).check();
+    await page.getByRole('combobox', { name: /^Saved benchmark/ }).selectOption(benchmarkId);
+    await page.getByLabel('Benchmark baseline').selectOption('independent');
+    await page.getByRole('button', { name: 'Calculate savings' }).click();
+    await savings.getByText('-₹450.00', { exact: true }).first().waitFor();
+    await savings.getByText(/Per-order costs use 3 orders assigned by both strategies/).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test('mobile manual assessment and local assistant escalate to persistent ticket lookup', { timeout: 120_000 }, async () => {
+  const page = await pageFor('#assessment', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    await page.getByRole('radio', { name: 'Manual measurements' }).check();
+    await page.getByLabel('Product name', { exact: true }).fill('Measured test product');
+    await page.getByLabel('Fragile').selectOption('true');
+    await page.getByLabel('Monthly orders', { exact: true }).fill('20');
+    await page.getByLabel('Typical items per order', { exact: true }).fill('1');
+    await page.getByRole('button', { name: 'Get recommendations' }).click();
+    await page.getByText('Measure any missing product dimensions in millimetres.').waitFor();
+    assert.ok(await page.evaluate(() => innerWidth === 390 && document.documentElement.scrollWidth <= innerWidth));
+
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'Support', exact: true }).click();
+    await page.getByText('Email support is not configured.').waitFor();
+    await page.getByRole('button', { name: 'How do I import a CSV?' }).click();
+    await page.getByRole('log', { name: 'Support conversation' }).getByText(/Import products before orders/).waitFor();
+    const question = page.getByLabel('Ask CartonLoop');
+    await question.fill('When was the first telescope invented?');
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await page.getByText(/I don’t have a confident answer/).waitFor();
+    await page.getByRole('link', { name: 'Create a local ticket' }).click();
+    await page.getByLabel('Issue description').fill('Synthetic browser test of the packing help workflow.');
+    await page.getByLabel('Issue category').selectOption('packing');
+    await page.getByRole('button', { name: 'Save local ticket' }).click();
+    const reference = page.getByLabel('Ticket reference');
+    await page.getByText('Saved locally', { exact: true }).waitFor();
+    const savedId = await reference.inputValue();
+    assert.match(savedId, /^[0-9a-f-]{36}$/i);
+    await page.reload({ waitUntil: 'commit' });
+    await reference.fill(savedId);
+    await page.getByRole('button', { name: 'Check status' }).click();
+    await page.getByText(savedId, { exact: true }).waitFor();
+    assert.ok(await page.evaluate(() => innerWidth === 390 && document.documentElement.scrollWidth <= innerWidth));
+    await screenshot(page, 'support-mobile');
   } finally {
     await page.close();
   }

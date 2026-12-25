@@ -1,10 +1,15 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from . import repository
+from .customer.assessment import Assessment, AssessmentRequest, assess
+from .customer.pricing import FEATURES, Feature, Quote, QuoteRequest, Savings, SavingsRequest, calculate_savings, quote_modules
+from .customer.support import (
+    Answer, QuestionRequest, SupportInfo, Ticket, TicketRequest, answer_question, create_ticket, read_ticket, support_info,
+)
 from .database import Database
 from .errors import DataError, Issue
 from .imports import MAX_CSV_BYTES, import_csv
@@ -14,6 +19,7 @@ from .packing.models import GenerationResult, PackRequest
 from .planning.history import get_run, list_runs
 from .planning.models import BatchRequest, Run, RunSummary, ScenarioRequest
 from .planning.service import create_batch, create_scenario
+from .planning.usage import Usage, get_usage
 from .repository import Resource
 from .schemas import Identifier, ImportResult
 
@@ -25,6 +31,7 @@ def get_database(request: Request) -> Database:
 
 
 Db = Annotated[Database, Depends(get_database)]
+RequestKey = Annotated[UUID | None, Header(alias="Idempotency-Key")]
 
 
 @router.get("/health")
@@ -52,13 +59,13 @@ def packing_candidates(request: PackRequest, database: Db) -> GenerationResult:
 
 
 @router.post("/planning/optimize", response_model=Run, status_code=201, tags=["planning"])
-def optimize_batch(request: BatchRequest, database: Db) -> Run:
-    return create_batch(database, request, "optimization")
+def optimize_batch(request: BatchRequest, database: Db, idempotency_key: RequestKey = None) -> Run:
+    return create_batch(database, request, "optimization", idempotency_key)
 
 
 @router.post("/planning/benchmark", response_model=Run, status_code=201, tags=["planning"])
-def benchmark_batch(request: BatchRequest, database: Db) -> Run:
-    return create_batch(database, request, "benchmark")
+def benchmark_batch(request: BatchRequest, database: Db, idempotency_key: RequestKey = None) -> Run:
+    return create_batch(database, request, "benchmark", idempotency_key)
 
 
 @router.post("/planning/scenario", response_model=Run, status_code=201, tags=["planning"])
@@ -77,6 +84,52 @@ def recent_runs(
 @router.get("/planning/runs/{run_id}", response_model=Run, tags=["planning"])
 def saved_run(run_id: UUID, database: Db) -> Run:
     return get_run(database, run_id)
+
+
+@router.get("/usage", tags=["customer"])
+def starter_usage(database: Db) -> Usage:
+    return get_usage(database)
+
+
+@router.get("/customer/features", tags=["customer"])
+def feature_catalogue() -> tuple[Feature, ...]:
+    return FEATURES
+
+
+@router.post("/customer/assessment", tags=["customer"])
+def recommend_features(request: AssessmentRequest, database: Db) -> Assessment:
+    return assess(database, request)
+
+
+@router.post("/customer/quote", tags=["customer"])
+def service_quote(request: QuoteRequest) -> Quote:
+    return quote_modules(request.modules)
+
+
+@router.post("/customer/savings", tags=["customer"])
+def estimate_savings(request: SavingsRequest, database: Db) -> Savings:
+    return calculate_savings(database, request)
+
+
+@router.get("/support/info", tags=["support"])
+def support_details(request: Request) -> SupportInfo:
+    settings = request.app.state.settings
+    return support_info(settings.support_email, settings.support_phone)
+
+
+@router.post("/support/answer", tags=["support"])
+def local_answer(request: QuestionRequest) -> Answer:
+    return answer_question(request.question)
+
+
+@router.post("/support/tickets", status_code=201, tags=["support"])
+def submit_ticket(request: TicketRequest, database: Db) -> Ticket:
+    return create_ticket(database, request)
+
+
+@router.get("/support/tickets/{reference}", tags=["support"])
+def ticket_status(reference: UUID, database: Db) -> Ticket:
+    return read_ticket(database, reference)
 
 
 @router.post(

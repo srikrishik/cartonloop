@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { UsageCard } from '../customer/Usage.jsx';
 import { ordersPath, runPath, submitBatch } from './client.js';
 import { MAX_BATCH, MAX_ITEMS, MODE_NAMES, quantity } from './data.js';
 import { ResourceStatus, SubmissionStatus, useResource, useSubmission } from './shared.jsx';
@@ -24,7 +25,9 @@ export function OptimizationPage({ runId, recentRun, onCreated }) {
 
 function OptimizeForm({ onCreated }) {
   const orders = useResource(ordersPath);
+  const usage = useResource('/usage');
   const submission = useSubmission();
+  const retry = useRef(null);
   const [mode, setMode] = useState('balanced');
   const [stageLimit, setStageLimit] = useState('2000');
   const [selected, setSelected] = useState([]);
@@ -32,7 +35,8 @@ function OptimizeForm({ onCreated }) {
   const ids = eligible.filter((order) => selected.includes(order.order_id)).map((order) => order.order_id);
   const selectedItems = eligible.filter(({ order_id }) => ids.includes(order_id)).reduce((sum, order) => sum + quantity(order), 0);
   const timeLimit = Number(stageLimit);
-  const ready = Boolean(ids.length && Number.isInteger(timeLimit) && timeLimit >= 1 && timeLimit <= 5000);
+  const withinAllowance = !usage.data || ids.length <= usage.data.remaining;
+  const ready = Boolean(ids.length && withinAllowance && Number.isInteger(timeLimit) && timeLimit >= 1 && timeLimit <= 5000);
 
   function selectOrder(id, checked) {
     setSelected((current) => checked ? [...current, id] : current.filter((entry) => entry !== id));
@@ -40,9 +44,11 @@ function OptimizeForm({ onCreated }) {
 
   function run(action) {
     if (!ready || ids.length > MAX_BATCH) return;
+    const signature = JSON.stringify([action, ids, mode, timeLimit]);
+    if (retry.current?.signature !== signature) retry.current = { signature, key: globalThis.crypto?.randomUUID?.() };
     submission.submit(
       action === 'benchmark' ? 'Benchmarking the selected orders…' : 'Generating layouts and allocating stock…',
-      (signal) => submitBatch(action, ids, mode, timeLimit, signal),
+      (signal) => submitBatch(action, ids, mode, timeLimit, signal, retry.current.key),
       onCreated,
     );
   }
@@ -52,6 +58,7 @@ function OptimizeForm({ onCreated }) {
       <div><h1>Optimization</h1><p className="muted">Plan a batch from existing orders and available carton stock.</p></div>
       <a className="button secondary" href="#history">Saved runs</a>
     </header>
+    <UsageCard state={usage} />
     <div className="planning-grid">
       <section className="panel planning-panel" aria-labelledby="order-picker">
         <div className="section-heading">
@@ -101,6 +108,9 @@ function OptimizeForm({ onCreated }) {
           ? <p className="muted">Enter a whole number from 1 to 5,000 ms.</p> : null}
         <div className="batch-footer">
           <p><strong>{ids.length} selected</strong><span className="muted"> · {selectedItems} physical items</span></p>
+          {!withinAllowance && <p className="feedback failure" role="status">
+            {usage.data.remaining ? `Select ${usage.data.remaining} or fewer orders for the remaining allowance.` : 'Starter allowance is exhausted for this month.'}
+          </p>}
           <p className="muted">Plans use a stock snapshot and save advisory results.</p>
           <div className="inline-actions">
             <button type="button" className="button" disabled={!ready || Boolean(submission.pending)} onClick={() => run('optimize')}>Run optimization</button>

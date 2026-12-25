@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlite3 import Connection
 from uuid import UUID
 
 from pydantic import TypeAdapter
@@ -11,28 +12,36 @@ _RUN = TypeAdapter(Run)
 
 
 def save_run(database: Database, run: Run) -> None:
+    with database.connect(write=True) as connection:
+        insert_run(connection, run)
+
+
+def insert_run(connection: Connection, run: Run) -> None:
     global_plan = next(plan for plan in run.plans if plan.strategy == "global")
     document = _RUN.dump_json(run).decode("utf-8")
-    with database.connect(write=True) as connection:
-        connection.execute(
-            """
-            INSERT INTO planning_runs (
-                run_id, created_at, kind, mode, parent_run_id, requested_orders, global_assigned_orders,
-                solution_available, document
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                str(run.run_id), run.created_at.isoformat(timespec="microseconds"), run.kind, run.objective.mode,
-                str(run.parent_run_id) if run.parent_run_id else None,
-                global_plan.metrics.requested_orders, global_plan.metrics.assigned_orders,
-                global_plan.solution_available, document,
-            ),
-        )
+    connection.execute(
+        """
+        INSERT INTO planning_runs (
+            run_id, created_at, kind, mode, parent_run_id, requested_orders, global_assigned_orders,
+            solution_available, document
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(run.run_id), run.created_at.isoformat(timespec="microseconds"), run.kind, run.objective.mode,
+            str(run.parent_run_id) if run.parent_run_id else None,
+            global_plan.metrics.requested_orders, global_plan.metrics.assigned_orders,
+            global_plan.solution_available, document,
+        ),
+    )
 
 
 def get_run(database: Database, run_id: UUID) -> Run:
     with database.connect() as connection:
-        row = connection.execute("SELECT document FROM planning_runs WHERE run_id = ?", (str(run_id),)).fetchone()
+        return read_run(connection, run_id)
+
+
+def read_run(connection: Connection, run_id: UUID) -> Run:
+    row = connection.execute("SELECT document FROM planning_runs WHERE run_id = ?", (str(run_id),)).fetchone()
     if row is None:
         raise DataError(404, Issue(field="run_id", message="The planning run was not found."))
     return _RUN.validate_json(row["document"])

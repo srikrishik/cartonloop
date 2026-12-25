@@ -88,3 +88,30 @@ test('planning request errors preserve the backend field error for the user', as
   }), { status: 422 }));
   await assert.rejects(api('/planning/scenario'), /stock overrides · Quantity exceeds saved stock/);
 });
+
+test('INR form amounts convert to exact integer paise and preserve zero and unknown', async () => {
+  const { toPaise } = await import('../src/customer/values.js');
+  assert.equal(toPaise('0'), 0);
+  assert.equal(toPaise('40.30'), 4030);
+  assert.equal(toPaise('001.05'), 105);
+  assert.equal(toPaise(''), null);
+  assert.throws(() => toPaise('0.001'), /two decimal places/);
+  assert.throws(() => toPaise('21474836.48'), /supported range/);
+});
+
+test('optional assessment inputs preserve unknown and distinguish false from omitted', async () => {
+  const { optionalBoolean, optionalNumber } = await import('../src/customer/values.js');
+  assert.equal(optionalBoolean('false'), false);
+  assert.equal(optionalBoolean('true'), true);
+  assert.equal(optionalBoolean(''), null);
+  assert.equal(optionalNumber('0'), 0);
+  assert.equal(optionalNumber(''), null);
+});
+
+test('the planning client forwards a stable idempotency key when provided', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    assert.equal(options.headers['Idempotency-Key'], 'b48a7de1-b43d-41f8-ae0b-24a2010d7d9f');
+    return new Response(JSON.stringify({ run_id: 'saved' }), { status: 201 });
+  });
+  await submitBatch('optimize', ['A'], 'balanced', 2000, undefined, 'b48a7de1-b43d-41f8-ae0b-24a2010d7d9f');
+});
