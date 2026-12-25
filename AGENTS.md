@@ -2,7 +2,7 @@
 
 ## Project and authorization
 
-- CartonLoop is Krish Jena’s solo GenHacks 2026 entry for the Healthcare & Environmental track, developed with OpenAI Codex. The tagline is “Smarter packing. Less waste. Lower costs.”
+- CartonLoop is Srikrishik Jena’s solo GenHacks 2026 entry for the Healthcare & Environmental track, developed with OpenAI Codex. The tagline is “Smarter packing. Less waste. Lower costs.”
 - Follow the latest explicit user authorization. Work on one authorized phase at a time, verify its acceptance criteria, record the outcome, and then stop for authorization before advancing. Ask before major architectural or scope changes.
 - Phase 0 authorization covers the five project foundation files and local verification. Wait for review before committing or pushing. Repository visibility changes and external deployment require separate authorization.
 - Protect the submission schedule. The proposed feature freeze is 26 December 2026 at 2:00 PM IST, the internal submission target is 26 December at 10:00 PM IST, and the official deadline in the project brief is 27 December at 3:30 AM IST.

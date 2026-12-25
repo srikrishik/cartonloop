@@ -4,7 +4,7 @@
 
 CartonLoop helps small e-commerce retailers choose cartons for a batch of shipments. Oversized boxes use more material and leave more empty space. A small packing team may also have only a few inspected recovered cartons available. CartonLoop checks what fits, allocates that finite stock across orders, and shows operators how to pack the selected layout.
 
-Built by Krish Jena with OpenAI Codex for the GenHacks 2026 Healthcare & Environmental track.
+Built by Srikrishik Jena with OpenAI Codex for the GenHacks 2026 Healthcare & Environmental track.
 
 ## What works
 
@@ -104,4 +104,4 @@ The prototype serves one local workspace and supports up to 50 orders per batch 
 
 ## License and acknowledgments
 
-Original CartonLoop code is licensed under the [MIT License](LICENSE). Third-party libraries retain their own licenses. Krish Jena built the project with OpenAI Codex assistance for implementation, tests, and documentation. The running application uses local optimization and a curated support knowledge base.
+Original CartonLoop code is licensed under the [MIT License](LICENSE). Third-party libraries retain their own licenses. Srikrishik Jena built the project with OpenAI Codex assistance for implementation, tests, and documentation. The running application uses local optimization and a curated support knowledge base.

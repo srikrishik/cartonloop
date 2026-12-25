@@ -3,7 +3,7 @@
 **Smarter packing. Less waste. Lower costs.**
 
 - **Track** · Healthcare & Environmental
-- **Creator** · Krish Jena, solo entry
+- **Creator** · Srikrishik Jena, solo entry
 
 ## Project description draft
 
