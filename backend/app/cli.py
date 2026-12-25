@@ -8,6 +8,7 @@ from .repository import Resource
 from .settings import DEFAULT_DB, Settings
 
 FIXTURES = DEFAULT_DB.parent / "fixtures"
+SHOWCASE_FIXTURES = DEFAULT_DB.parent / "showcase"
 DEMO_DB = DEFAULT_DB.with_name("cartonloop-demo.sqlite3")
 
 
@@ -25,10 +26,12 @@ def seed_demo(database: Database, fixtures: Path = FIXTURES) -> dict[str, int]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Initialize CartonLoop data or load its synthetic demo.")
-    parser.add_argument("command", choices=["init-db", "seed-demo"])
+    parser = argparse.ArgumentParser(description="Initialize CartonLoop data or load synthetic fixtures.")
+    parser.add_argument("command", choices=["init-db", "seed-demo", "seed-showcase"])
     parser.add_argument("--db", type=Path, help="Override the database path.")
     args = parser.parse_args()
+    if args.command == "seed-showcase" and args.db is None:
+        parser.error("seed-showcase requires an explicit --db path for the isolated showcase database.")
     path = args.db or (DEMO_DB if args.command == "seed-demo" else Settings.from_environment().db_path)
     database = Database(path.expanduser().resolve())
     try:
@@ -36,9 +39,10 @@ def main() -> None:
             database.initialize()
             print(f"Database initialized at {database.path}")
         else:
-            counts = seed_demo(database)
+            showcase = args.command == "seed-showcase"
+            counts = seed_demo(database, SHOWCASE_FIXTURES if showcase else FIXTURES)
             summary = ", ".join(f"{count} {resource}" for resource, count in counts.items())
-            print(f"Synthetic demo at {database.path}. Added {summary}.")
+            print(f"Synthetic {'showcase' if showcase else 'demo'} at {database.path}. Added {summary}.")
     except DataError as error:
         for issue in error.issues:
             print(f"Row {issue.row}, {issue.field}: {issue.message}")

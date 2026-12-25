@@ -42,6 +42,12 @@ CartonLoop generates constraint-aware 3D packing candidates and allocates carton
 - An enforced local starter allowance of 50 optimized orders per UTC month, illustrative INR module quotes, and a savings calculator with manual or matched benchmark costs.
 - A local automated support assistant, persistent ticket references and status, and configurable support contacts. See the [customer workspace and verification guide](docs/customer.md).
 
+## Implemented in Phase 6
+
+- A separate synthetic showcase where all three strategies fulfill four orders and seven items. The global plan uses less new material and costs ₹51, compared with ₹70 conventional and ₹66 independent.
+- A three-item packing walkthrough using saved geometry, the existing 3D viewer, and the sequential packing table.
+- Custom carton sizing with a conceptual SVG dieline, plus a packaging carbon estimator using matched orders, recorded material mass, and documented factors. See the [Phase 6 showcase and verification guide](docs/showcase.md).
+
 ## Architecture
 
 | Area | Implementation |
@@ -57,7 +63,7 @@ The core workflow is designed to operate without paid third-party APIs. Phase 3 
 
 ## Development status
 
-Phases 0–5 cover the application foundation, catalogues, validated packing, advisory batch planning, browser visualization, benchmarks, scenarios, customer assessment, affordability, and support. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
+Phases 0–6 cover the application foundation, catalogues, validated packing, advisory batch planning, browser visualization, benchmarks, scenarios, customer assessment, affordability, support, custom carton sizing, and packaging carbon estimates. See the [roadmap](ROADMAP.md) and [development instructions](AGENTS.md).
 
 The proposed feature freeze is **26 December 2026, 2:00 PM IST**, the internal submission target is **26 December 2026, 10:00 PM IST**, and the official deadline in the project brief is **27 December 2026, 3:30 AM IST**.
 

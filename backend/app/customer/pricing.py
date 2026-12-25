@@ -36,7 +36,8 @@ FEATURES = (
     Feature("batch-insights", "Batch workflow and benchmarks", "proposed-module", "Proposed commercial bundle for existing CP-SAT, benchmark and history tools.", 9_900),
     Feature("circular-planning", "Recovered stock and scenarios", "proposed-module", "Proposed commercial bundle for existing recovery allocation and shortage previews.", 7_900),
     Feature("scanning", "Camera-based measurement", "planned", "Future assisted measurement with manual confirmation."),
-    Feature("dielines", "Custom carton dielines", "planned", "Future conceptual templates for custom sizing."),
+    Feature("dielines", "Custom carton dielines", "implemented", "Size a carton from a saved validated layout and export a conceptual SVG."),
+    Feature("carbon", "Packaging carbon estimates", "implemented", "Compare matched benchmark orders using recorded mass and documented factors."),
 )
 MODULES = {entry.id: entry for entry in FEATURES if entry.availability == "proposed-module"}
 

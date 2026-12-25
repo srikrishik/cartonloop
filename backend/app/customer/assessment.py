@@ -181,6 +181,11 @@ def assess(database: Database, request: AssessmentRequest) -> Assessment:
             elif needed:
                 yes += " The suggested quote leaves this module out at the stated or unconfirmed budget."
             recommendations.append(Recommendation(entry, "optional" if needed else "not-needed", yes if needed else no))
+        elif entry.id == "dielines":
+            recommendations.append(Recommendation(entry, "not-needed", "Start with available cartons. Use the sizing workspace when you are considering a custom fit."))
+        elif entry.id == "carbon":
+            level = "optional" if "materials" in request.priorities else "not-needed"
+            recommendations.append(Recommendation(entry, level, "Use recorded packaging mass and applicable factors when your business needs a carbon comparison."))
         else:
             recommendations.append(Recommendation(entry, "planned", "Use the implemented assessment and planning tools for this workflow."))
 

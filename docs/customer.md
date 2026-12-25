@@ -1,6 +1,6 @@
 # Customer assessment, pricing, and support
 
-CartonLoop assesses existing catalogue products or one manually entered product at a time. Import product CSVs in Products before selecting their SKUs in Assessment. Manual measurements use millimetres and grams. Leave unknown values blank and review the confirmations before recording a product for optimization. Camera-based measurement and custom carton dielines remain planned.
+CartonLoop assesses existing catalogue products or one manually entered product at a time. Import product CSVs in Products before selecting their SKUs in Assessment. Manual measurements use millimetres and grams. Leave unknown values blank and review the confirmations before recording a product for optimization. Camera-based measurement remains planned. Custom carton sizing and packaging carbon estimates are included in the local workspace. [Phase 6 guide](showcase.md)
 
 ## Assessment rules
 

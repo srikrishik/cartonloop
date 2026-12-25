@@ -14,8 +14,10 @@ from .database import Database
 from .errors import DataError, Issue
 from .imports import MAX_CSV_BYTES, import_csv
 from .packing.candidates import generate_candidates
+from .packing.carton_design import CartonDesign, DesignRequest, design_carton
 from .packing.inputs import load_input
 from .packing.models import GenerationResult, PackRequest
+from .planning.carbon import CarbonEstimate, CarbonRequest, estimate_carbon
 from .planning.history import get_run, list_runs
 from .planning.models import BatchRequest, Run, RunSummary, ScenarioRequest
 from .planning.service import create_batch, create_scenario
@@ -84,6 +86,21 @@ def recent_runs(
 @router.get("/planning/runs/{run_id}", response_model=Run, tags=["planning"])
 def saved_run(run_id: UUID, database: Db) -> Run:
     return get_run(database, run_id)
+
+
+@router.post("/packing/carton-design", tags=["packing"])
+def custom_carton(request: DesignRequest, database: Db) -> CartonDesign:
+    return design_carton(database, request)
+
+
+@router.get("/planning/runs/{run_id}/carbon", tags=["planning"])
+def carbon_inputs(run_id: UUID, database: Db) -> CarbonEstimate:
+    return estimate_carbon(database, run_id, CarbonRequest())
+
+
+@router.post("/planning/runs/{run_id}/carbon", tags=["planning"])
+def carbon_comparison(run_id: UUID, request: CarbonRequest, database: Db) -> CarbonEstimate:
+    return estimate_carbon(database, run_id, request)
 
 
 @router.get("/usage", tags=["customer"])

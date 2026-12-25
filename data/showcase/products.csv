@@ -1,0 +1,5 @@
+sku,name,length_mm,width_mm,height_mm,mass_g,rotations,fragile,clearance_mm,stackable,max_top_load_g,handling_notes
+SHOW-TEA,Loose-leaf tea tin,80,50,60,160,LWH|WLH,false,0,false,,
+SHOW-JAM,Glass jam jar,62,70,68,240,LWH|WLH,true,5,false,,Keep upright
+SHOW-SOAP,Wrapped soap bar,60,45,35,95,LWH|WLH,false,0,false,,
+SHOW-GIFT,Large gift assortment,205,140,108,690,LWH,true,5,false,,Keep upright and avoid top load

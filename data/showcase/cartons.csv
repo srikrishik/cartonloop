@@ -1,0 +1,5 @@
+sku,name,internal_length_mm,internal_width_mm,internal_height_mm,external_length_mm,external_width_mm,external_height_mm,tare_g,max_payload_g,material,material_mass_g,unit_cost_minor,preparation_cost_minor,stock,kind,condition,inspection,approval,individual_asset,compatibility_notes
+SHOW-COMPACT,New compact mailer,190,125,94,196,131,100,104,1400,Corrugated board,104,1000,0,2,new,Pristine,passed,approved,false,
+SHOW-LARGE,New large gift shipper,245,175,138,253,183,146,218,2400,Corrugated board,218,2500,0,2,new,Pristine,passed,approved,false,
+SHOW-REC-01,Recovered gift shipper,230,165,126,238,173,134,184,1800,Corrugated board,184,350,250,1,recovered,Light wear,passed,approved,true,Clean and dry
+SHOW-HOLD,Recovered shipper awaiting inspection,230,165,126,238,173,134,184,1800,Corrugated board,184,300,250,1,recovered,Awaiting inspection,uninspected,pending,true,

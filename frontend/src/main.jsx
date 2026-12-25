@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Catalogue } from './Catalogue.jsx';
+import { CustomCartonPage } from './advanced/CustomCarton.jsx';
 import { AssessmentPage } from './customer/Assessment.jsx';
 import { AffordabilityPage } from './customer/Affordability.jsx';
 import { SupportPage } from './customer/Support.jsx';
@@ -13,6 +14,7 @@ import { ResourceStatus, useResource } from './planning/shared.jsx';
 import './styles.css';
 import './planning/planning.css';
 import './customer/customer.css';
+import './advanced/advanced.css';
 
 const navigation = [
   ['Overview', 'overview'],
@@ -21,6 +23,7 @@ const navigation = [
   ['History', 'history'],
   ['Products', 'products'],
   ['Cartons', 'cartons'],
+  ['Custom Carton', 'custom-carton'],
   ['Orders', 'orders'],
   ['Assessment', 'assessment'],
   ['Pricing & Savings', 'affordability'],
@@ -62,6 +65,7 @@ function App() {
   else if (page === 'optimization') content = <OptimizationPage runId={id} recentRun={recentRun} onCreated={openNewRun} />;
   else if (page === 'scenarios') content = <ScenarioPage key={id || 'scenarios'} initialId={id} onCreated={openNewRun} />;
   else if (page === 'history') content = <HistoryPage />;
+  else if (page === 'custom-carton') content = <CustomCartonPage key={id || 'custom-carton'} initialRun={id} />;
   else if (page === 'assessment') content = <AssessmentPage onPricing={openPricing} />;
   else if (page === 'affordability') content = <AffordabilityPage suggestedModules={suggestedModules} />;
   else if (page === 'support') content = <SupportPage section={id} />;

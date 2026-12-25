@@ -46,6 +46,8 @@ Global tied conventional packing on the measured outcomes. Independent allocatio
 
 ## Hand-checkable stock contention
 
+The separate Phase 6 showcase extends the stock contention example to equal coverage and a three-item packing layout. Reproduce its fixture and cost, material, and volume comparisons from the [showcase guide](showcase.md).
+
 `STOCK-01` contains a 60 × 40 × 40 mm item, and `STOCK-02` contains an 80 × 50 × 50 mm item. `NEW-SMALL` has a 70 × 45 × 45 mm interior and costs 700 paise. `REC-ONLY` has a 90 × 60 × 60 mm interior, a declared cost of 250 paise, and 75 paise preparation. Each carton has one unit of stock. Both items fit the recovered carton. Only `STOCK-01` fits the new carton.
 
 Independent cost-first planning selected the 325-paise recovered option for `STOCK-01` and assigned 1 of 2 orders. Global selected the new carton for `STOCK-01` and saved the recovered carton for `STOCK-02`, assigning 2 of 2 for 1,025 paise. Conventional also assigned both at that cost. On the one shared order, global cost 375 paise more than independent planning. The pool contained four candidates, and both global solve stages reported `OPTIMAL`.

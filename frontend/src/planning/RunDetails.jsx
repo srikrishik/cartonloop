@@ -69,6 +69,7 @@ export function RunDetails({ run, justCreated }) {
         <div className="inspection-main">
           {candidate && <PackingGuide key={candidate.candidate_id} candidate={candidate} products={run.snapshot.products} />}
           {assignment && <AssignmentDetails run={run} assignment={assignment} candidate={candidate} />}
+          {candidate && <a className="button secondary" href={`#custom-carton/${run.run_id}`}>Size a custom carton from this run</a>}
         </div>
       </div>
       <InventoryTable plan={plan} cartons={run.snapshot.cartons} />

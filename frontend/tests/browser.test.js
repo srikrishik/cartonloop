@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,6 +17,7 @@ const screenshots = process.env.CARTONLOOP_TEST_SCREENSHOTS;
 const stop = (ms) => new Promise((done) => setTimeout(done, ms));
 const children = [];
 let work, apiBase, webBase, browser, benchmarkId;
+let showcaseWorkspace, showcaseBenchmarkId;
 
 async function freePort() {
   const listener = createServer();
@@ -53,24 +54,31 @@ async function ready(url, service) {
   throw new Error(`Service did not start: ${url} (${lastResult})\n${service.output}`);
 }
 
-before(async () => {
-  work = await mkdtemp(join(tmpdir(), 'cartonloop-browser-'));
-  if (screenshots) await mkdir(screenshots, { recursive: true });
-  const database = join(work, 'demo.sqlite3');
-  const seeded = launch(python, ['-m', 'backend.app.cli', 'seed-demo', '--db', database], root);
+async function startWorkspace(dataset) {
+  const database = join(work, `${dataset}.sqlite3`);
+  const seeded = launch(python, ['-m', 'backend.app.cli', `seed-${dataset}`, '--db', database], root);
   assert.equal((await once(seeded.child, 'exit'))[0], 0, seeded.output);
   const apiPort = await freePort();
   let webPort = await freePort();
   while (webPort === apiPort) webPort = await freePort();
-  apiBase = `http://127.0.0.1:${apiPort}`;
-  webBase = `http://127.0.0.1:${webPort}`;
+  const api = `http://127.0.0.1:${apiPort}`;
+  const web = `http://127.0.0.1:${webPort}`;
   const server = launch(python, ['-m', 'uvicorn', 'backend.app.main:app', '--host', '127.0.0.1',
     '--port', String(apiPort)], root, { CARTONLOOP_DB_PATH: database, CARTONLOOP_SUPPORT_EMAIL: '', CARTONLOOP_SUPPORT_PHONE: '' });
-  await ready(`${apiBase}/api/health`, server);
+  await ready(`${api}/api/health`, server);
   const vite = launch(process.execPath, [join(frontend, 'node_modules/vite/bin/vite.js'), '--port', String(webPort)], frontend,
-    { CARTONLOOP_API_TARGET: apiBase });
-  await ready(`${webBase}/api/overview`, vite);
-  await ready(webBase, vite);
+    { CARTONLOOP_API_TARGET: api });
+  await ready(`${web}/api/overview`, vite);
+  await ready(web, vite);
+  return { api, web };
+}
+
+before(async () => {
+  work = await mkdtemp(join(tmpdir(), 'cartonloop-browser-'));
+  if (screenshots) await mkdir(screenshots, { recursive: true });
+  const demo = await startWorkspace('demo');
+  apiBase = demo.api;
+  webBase = demo.web;
   browser = await chromium.launch({
     executablePath, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
   });
@@ -87,23 +95,23 @@ after(async () => {
   if (work) await rm(work, { recursive: true, force: true });
 }, { timeout: 30_000 });
 
-async function pageFor(hash, options = {}) {
+async function pageFor(hash, options = {}, base = webBase) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options });
   page.setDefaultTimeout(25_000);
-  await navigate(page, hash);
+  await navigate(page, hash, base);
   return page;
 }
 
-function navigate(page, hash) {
-  return page.goto(`${webBase}/${hash}`, { waitUntil: 'commit', timeout: 75_000 });
+function navigate(page, hash, base = webBase) {
+  return page.goto(`${base}/${hash}`, { waitUntil: 'commit', timeout: 75_000 });
 }
 
 async function screenshot(page, name) {
   if (screenshots) await page.screenshot({ path: join(screenshots, `${name}.png`), fullPage: true });
 }
 
-async function apiRequest(path, method = 'GET', body) {
-  const reply = await fetch(`${apiBase}/api${path}`, {
+async function apiRequest(path, method = 'GET', body, base = apiBase) {
+  const reply = await fetch(`${base}/api${path}`, {
     method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
@@ -416,6 +424,129 @@ test('mobile manual assessment and local assistant escalate to persistent ticket
     await page.getByText(savedId, { exact: true }).waitFor();
     assert.ok(await page.evaluate(() => innerWidth === 390 && document.documentElement.scrollWidth <= innerWidth));
     await screenshot(page, 'support-mobile');
+  } finally {
+    await page.close();
+  }
+});
+
+const showcaseOrders = ['SHOW-001', 'SHOW-002', 'SHOW-003', 'SHOW-004'];
+
+test('showcase benchmark saves a validated three-item 3D layout and downloads a conceptual SVG', { timeout: 180_000 }, async () => {
+  showcaseWorkspace ||= await startWorkspace('showcase');
+  const page = await pageFor('#optimization', {}, showcaseWorkspace.web);
+  try {
+    await page.getByRole('button', { name: 'Select all eligible' }).click();
+    await page.getByRole('radio', { name: /Cost-first/ }).check();
+    const benchmark = page.waitForResponse((response) =>
+      response.url().endsWith('/api/planning/benchmark') && response.status() === 201);
+    await page.getByRole('button', { name: 'Run benchmark' }).click();
+    const run = await (await benchmark).json();
+    showcaseBenchmarkId = run.run_id;
+    assert.deepEqual(run.snapshot.orders.map((order) => order.order_id), showcaseOrders);
+    assert.deepEqual(run.plans.map((plan) => [
+      plan.metrics.assigned_orders, plan.metrics.assigned_items, plan.metrics.totals.packaging_cost_minor,
+    ]), [[4, 7, 7000], [4, 7, 6600], [4, 7, 5100]]);
+    const global = run.plans.find((plan) => plan.strategy === 'global');
+    const selected = global.assignments.find((assignment) => assignment.order_id === 'SHOW-001');
+    const candidate = run.pool.orders.find((order) => order.order_id === 'SHOW-001').candidates
+      .find((entry) => entry.candidate_id === selected.candidate_id);
+    assert.ok(candidate.validation.valid);
+    assert.equal(candidate.layout.cartons.length, 1);
+    const placements = candidate.layout.cartons[0].placements;
+    assert.equal(placements.length, 3);
+
+    await page.getByText('₹19.00 lower', { exact: true }).waitFor();
+    await page.getByText('₹15.00 lower', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Inspect packing' }).click();
+    await page.getByRole('button', { name: /^SHOW-001/ }).click();
+    await page.locator('[data-webgl-ready="true"] canvas').waitFor();
+    assert.ok(await page.getByRole('checkbox', { name: 'Show clearance' }).isChecked());
+    const legend = page.locator('.placement-legend');
+    assert.equal(new Set(await legend.locator('i').evaluateAll((entries) =>
+      entries.map((entry) => entry.style.backgroundColor))).size, 3);
+    for (const label of ['Loose-leaf tea tin', 'Glass jam jar', 'Wrapped soap bar']) {
+      assert.ok(await legend.getByText(label, { exact: false }).isVisible());
+    }
+    const canvas = page.locator('[data-webgl-ready="true"] canvas');
+    const overview = await canvas.screenshot();
+    const bounds = await canvas.boundingBox();
+    await page.mouse.move(bounds.x + bounds.width * .6, bounds.y + bounds.height * .45);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * .6, bounds.y + bounds.height * .61, { steps: 6 });
+    await page.mouse.up();
+    assert.notDeepEqual(await canvas.screenshot(), overview);
+    await screenshot(page, 'showcase-packing-desktop');
+    await page.getByRole('button', { name: 'Restart', exact: true }).click();
+    await page.getByText('Step 0 of 3', { exact: true }).waitFor();
+    for (const [index, placement] of placements.entries()) {
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+      await page.getByText(`Step ${index + 1} of 3`, { exact: true }).waitFor();
+      assert.equal(await legend.getByRole('button', { name: `Highlight ${placement.item_id}` }).getAttribute('aria-pressed'), 'true');
+    }
+    await page.getByRole('button', { name: 'Packing table', exact: true }).click();
+    const table = page.getByRole('region', { name: 'Packing placement coordinates' });
+    for (const [index, placement] of placements.entries()) {
+      const cells = await table.getByRole('row').nth(index + 1).getByRole('cell').allTextContents();
+      assert.deepEqual(cells.slice(0, 4), [
+        `(${placement.product_origin_mm.join(', ')})`, `${placement.oriented_dimensions_mm.join(' × ')} mm`,
+        placement.rotation, `${placement.clearance_mm} mm`,
+      ]);
+    }
+
+    await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'History', exact: true }).click();
+    await page.getByRole('link', { name: `Open Benchmark ${run.run_id.slice(0, 8)}` }).click();
+    await page.getByRole('button', { name: 'Inspect packing' }).click();
+    await page.getByText('Step 3 of 3', { exact: true }).waitFor();
+    const saved = await apiRequest(`/planning/runs/${run.run_id}`, 'GET', undefined, showcaseWorkspace.api);
+    assert.deepEqual(saved.pool, run.pool);
+
+    await page.getByRole('link', { name: 'Size a custom carton from this run' }).click();
+    await page.getByLabel('Extra length at far wall (mm)', { exact: true }).fill('3');
+    await page.getByRole('button', { name: 'Generate conceptual dieline' }).click();
+    await page.getByRole('heading', { name: 'Suggested carton' }).waitFor();
+    await page.getByRole('img', { name: /Dimensioned carton net/ }).waitFor();
+    const download = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Download SVG' }).click();
+    const file = await download;
+    assert.equal(file.suggestedFilename(), 'cartonloop-concept.svg');
+    const svg = await readFile(await file.path(), 'utf8');
+    assert.match(svg, /id="cut-lines"/);
+    assert.match(svg, /id="fold-lines"/);
+    assert.equal((await apiRequest('/usage', 'GET', undefined, showcaseWorkspace.api)).used, 4);
+    await screenshot(page, 'showcase-dieline-desktop');
+  } finally {
+    await page.close();
+  }
+});
+
+test('mobile carbon comparison explains unavailable factors and respects matched packaging mass', { timeout: 180_000 }, async () => {
+  showcaseWorkspace ||= await startWorkspace('showcase');
+  if (!showcaseBenchmarkId) {
+    const run = await apiRequest('/planning/benchmark', 'POST', {
+      order_ids: showcaseOrders, mode: 'cost-first', stage_time_limit_ms: 5000,
+    }, showcaseWorkspace.api);
+    showcaseBenchmarkId = run.run_id;
+  }
+  const page = await pageFor(`#optimization/${showcaseBenchmarkId}`, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  }, showcaseWorkspace.web);
+  try {
+    await page.getByText('Packaging carbon estimate', { exact: true }).click();
+    const results = page.getByRole('region', { name: 'Carbon estimate results' });
+    await results.getByText('No applicable factor', { exact: true }).first().waitFor();
+    await page.getByRole('checkbox', { name: 'Use the European reference for new corrugated cartons' }).check();
+    await page.getByRole('button', { name: 'Estimate packaging carbon' }).click();
+    await results.getByText('0.316204 kg CO₂e', { exact: true }).first().waitFor();
+    await results.getByText('0.209166 kg CO₂e', { exact: false }).waitFor();
+    await results.getByRole('article', { name: /Recovered · Corrugated board/ }).getByText('No applicable factor').waitFor();
+    assert.ok(await page.evaluate(() => innerWidth === 390 && document.documentElement.scrollWidth <= innerWidth));
+    await screenshot(page, 'showcase-carbon-mobile');
+
+    await navigate(page, `#custom-carton/${showcaseBenchmarkId}`, showcaseWorkspace.web);
+    await page.getByRole('button', { name: 'Generate conceptual dieline' }).click();
+    await page.getByRole('heading', { name: 'Suggested carton' }).waitFor();
+    assert.ok(await page.evaluate(() => innerWidth === 390 && document.documentElement.scrollWidth <= innerWidth));
+    await screenshot(page, 'showcase-dieline-mobile');
   } finally {
     await page.close();
   }

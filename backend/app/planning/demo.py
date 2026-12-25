@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .. import repository
-from ..cli import seed_demo
+from ..cli import FIXTURES, SHOWCASE_FIXTURES, seed_demo
 from ..database import Database
 from ..packing.models import PackConfig
 from ..repository import Resource
@@ -45,18 +45,22 @@ def main() -> None:
     parser.add_argument("--mode", choices=["cost-first", "eco-first", "balanced"], default="cost-first")
     parser.add_argument("--sizes", type=int, nargs="*", default=[4, 10, 25, 50], help="Scale batches to run. Pass no sizes to skip them.")
     parser.add_argument("--stage-time-limit-ms", type=int, default=1000)
+    parser.add_argument("--showcase", action="store_true", help="Benchmark only the separate synthetic showcase.")
     args = parser.parse_args()
     if not 1 <= args.stage_time_limit_ms <= 5000 or any(not 1 <= size <= MAX_ORDERS for size in args.sizes):
         parser.error(f"Use scale sizes 1–{MAX_ORDERS} and a per-stage limit of 1–5000 ms.")
 
     with TemporaryDirectory(prefix="cartonloop-planning-") as temporary:
         database = Database(Path(temporary) / "demo.sqlite3")
-        seed_demo(database)
+        seed_demo(database, SHOWCASE_FIXTURES if args.showcase else FIXTURES)
         with database.connect() as connection:
             orders = repository.list_records(connection, Resource.ORDERS)
         demo = create_batch(database, BatchRequest(
             order_ids=[order.order_id for order in orders], mode=args.mode, stage_time_limit_ms=args.stage_time_limit_ms,
         ), "benchmark")
+        if args.showcase:
+            print(json.dumps(_summary("showcase", demo, True), indent=2))
+            return
         shortage = create_scenario(database, ScenarioRequest(
             base_run_id=demo.run_id, stock_overrides=[StockOverride(sku="DEMO-REC-01", stock=0)],
         ))

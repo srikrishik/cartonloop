@@ -1,0 +1,10 @@
+.dieline-preview { padding: .8rem; margin: .5rem 0; border: 1px solid var(--soft-border); border-radius: .45rem; }
+.dieline-preview img { display: block; width: 100%; max-height: 32rem; object-fit: contain; }
+.dieline-preview figcaption { padding-top: .65rem; }
+.carbon-estimate > summary { font-weight: 700; cursor: pointer; width: fit-content; }
+.carbon-estimate[open] > summary { margin-bottom: .7rem; }
+.factor-fields { min-width: 0; border: 1px solid var(--soft-border); border-radius: .4rem; padding: .65rem; }
+.factor-fields legend { padding: 0 .3rem; font-weight: 600; }
+.carbon-materials { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.carbon-material { padding: .7rem; border: 1px solid var(--soft-border); border-radius: .4rem; overflow-wrap: anywhere; }
+.carbon-material dt { font-weight: 600; }

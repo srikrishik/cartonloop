@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CarbonEstimate } from '../advanced/CarbonEstimate.jsx';
 import { benchmarkSeries, describeSavings, duration, formatNumber, knownMass, liters, materialMetric, money, percent, STRATEGY_NAMES } from './data.js';
 
 const chartColors = { conventional: '#748b83', independent: '#c38854', global: '#277659' };
@@ -81,5 +82,6 @@ export default function Benchmarks({ run }) {
         </div>)}
       </div>
     </section>
+    <CarbonEstimate runId={run.run_id} />
   </div>;
 }

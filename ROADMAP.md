@@ -99,22 +99,18 @@ Each phase needs explicit authorization. Check off a task after verification and
 
 **Recorded verification.** `pip check` passed, 183 backend tests and 11 frontend unit tests passed, and Vite built the production bundle. All seven Chromium cases passed across the source-matched native run and a targeted desktop rerun. See the [customer workspace guide](docs/customer.md) for verification details, usage and pricing rules, and reproducible manual steps.
 
-## Phase 6 — Optional extensions
+## Phase 6 — Selected advanced features
 
-**Dependencies.** Mandatory workflow gates through Phase 5, remaining time before the feature freeze, and explicit authorization. Prioritize the following in order, subject to feasibility.
+**Dependencies.** Verified Phase 0–5 workflows and explicit Phase 6 authorization.
 
-1. [ ] Custom carton sizing and conceptual SVG dieline export.
-2. [ ] Carbon footprint estimates with verified, applicable, licensed factors and documented boundaries.
-3. [ ] Nesting for explicitly compatible products with measured cavities.
-4. [ ] Reusable packaging cycle and return tracking.
-5. [ ] Material sustainability comparison.
-6. [ ] Smart disposal QR codes.
-7. [ ] Material-specific void-fill, plastic, and tape estimates.
-8. [ ] Printable packing instructions and reports.
-9. [ ] Eligible sponsor integrations or deployment.
-10. [ ] Experimental camera-assisted measurement with calibration and manual confirmation.
+1. [x] Benchmark the separate synthetic showcase and verify cost and material differences at equal coverage.
+2. [x] Demonstrate and independently verify a three-item, single-carton saved packing layout.
+3. [x] Revalidate suggested carton dimensions and export a dimensioned conceptual SVG with cut and fold lines.
+4. [x] Compare packaging carbon on matched orders using documented factors and explicitly report unavailable estimates.
 
-**Completion criteria.** Each selected extension has defined acceptance criteria and passes regression checks for the mandatory workflow. Proceed to final verification with Phase 7 authorization if Phase 6 is skipped.
+**Completion criteria.** Reproduce the showcase using the existing three strategies. Verify saved geometry, carton sizing, and carbon estimates in automated tests and Chromium on desktop and mobile. Complete the Phase 0–5 regression suite and production build. Other optional extensions remain deferred. [Phase 6 showcase and verification guide](docs/showcase.md)
+
+**Recorded verification.** The showcase assigned all four orders and seven items in all strategies. Global used ₹51.00 in modeled packaging and 426 g of new board. `pip check`, 202 backend tests, 11 frontend unit tests, all nine Chromium cases, and the production build passed. Both Phase 6 browser cases passed again after the mobile carbon layout adjustment.
 
 ## Phase 7 — Verification and submission
 
